@@ -1,0 +1,235 @@
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+In Python 3.11, terminal raw mode is configured using the termios module by modifying the terminal's attributes with tcgetattr() and applying them with tcsetattr().
+
+Raw mode disables the terminal's normal input processing, including canonical line buffering, echo, and signal-character processing. Input becomes available character-by-character rather than line-by-line.
+
+1. Python 3.11 implementation
+
+The conventional implementation is:
+
+python
+
+import sys
+import termios
+import tty
+
+fd = sys.stdin.fileno()
+
+old_settings = termios.tcgetattr(fd)
+
+try:
+    tty.setraw(fd, termios.TCSANOW)
+
+    while True:
+        ch = sys.stdin.buffer.read(1)
+
+        if ch == b'\x03':  # Ctrl-C
+            break
+
+finally:
+    termios.tcsetattr(fd, termios.TCSANOW, old_settings)
+
+
+tty.setraw() internally modifies the following terminal attributes:
+
+python
+
+iflag &= ~(IGNBRK | BRKINT | PARMRK | ISTRIP |
+           INLCR | IGNCR | ICRNL | IXON)
+
+oflag &= ~OPOST
+
+cflag &= ~(CSIZE | PARENB)
+cflag |= CS8
+
+lflag &= ~(ECHO | ECHONL | ICANON |
+           ISIG | IEXTEN)
+
+cc[VMIN] = 1
+cc[VTIME] = 0
+
+
+2. What the flags actually do
+
+The termios attribute array has this structure:
+
+python
+
+[iflag, oflag, cflag, lflag, ispeed, ospeed, cc]
+
+
+The raw-mode changes are:
+
+text
+
+INPUT FLAGS (iflag)
+-------------------
+IGNBRK   - Ignore break condition       OFF
+BRKINT   - Break generates SIGINT       OFF
+PARMRK   - Mark parity errors           OFF
+ISTRIP   - Strip 8th bit                OFF
+INLCR    - NL translated to CR          OFF
+IGNCR    - Ignore CR                    OFF
+ICRNL    - CR translated to NL          OFF
+IXON     - Software flow control        OFF
+
+
+OUTPUT FLAGS (oflag)
+--------------------
+OPOST    - Output post-processing       OFF
+
+
+CONTROL FLAGS (cflag)
+---------------------
+CSIZE    - Character size mask          CLEARED
+PARENB   - Parity enable                 OFF
+CS8      - 8-bit characters              ON
+
+
+LOCAL FLAGS (lflag)
+-------------------
+ECHO     - Echo input                    OFF
+ECHONL   - Echo NL                       OFF
+ICANON   - Canonical/line buffering      OFF
+ISIG     - Generate signals              OFF
+IEXTEN   - Extended input processing     OFF
+
+
+CONTROL CHARACTERS (cc)
+-----------------------
+VMIN     = 1
+VTIME    = 0
+
+
+The important distinction is:
+
+ICANON controls line buffering.
+
+ECHO controls whether typed characters are displayed.
+
+ISIG controls whether Ctrl-C, Ctrl-Z, etc. generate signals.
+
+IXON disables software flow control (Ctrl-S/Ctrl-Q).
+
+ICRNL disables carriage-return-to-newline translation.
+
+OPOST disables output transformations.
+
+VMIN=1, VTIME=0 means reads return as soon as at least one byte is available.
+
+3. Expected stty --all output
+
+On a typical Linux terminal, running:
+
+bash
+
+stty --all
+
+
+while raw mode is active should show approximately:
+
+text
+
+speed 38400 baud; rows 24; columns 80;
+
+-brkint -imaxbel -ixany -imaxbel
+-icrnl -ixon -ixoff -istrip -inlcr
+-igncr -ignbrk -parmrk
+
+-opost
+
+-isig -icanon -iexten -echo -echoe
+-echok -echonl -noflsh -xcase -tostop
+
+cs8 -parenb
+
+min = 1; time = 0;
+
+
+Exact output varies by operating system, terminal driver and pre-existing settings.
+
+The important indicators are:
+
+text
+
+-icanon
+-echo
+-isig
+-iexten
+-ixon
+-icrnl
+-opost
+cs8
+-parenb
+min = 1
+time = 0
+
+
+A leading - means the corresponding flag is disabled.
+
+4. Inspecting the flags programmatically
+
+You can inspect the actual terminal attributes with:
+
+python
+
+import sys
+import termios
+
+attrs = termios.tcgetattr(sys.stdin.fileno())
+
+print("iflag:", hex(attrs[0]))
+print("oflag:", hex(attrs[1]))
+print("cflag:", hex(attrs[2]))
+print("lflag:", hex(attrs[3]))
+
+print("VMIN:", attrs[6][termios.VMIN])
+print("VTIME:", attrs[6][termios.VTIME])
+
+
+This is useful because stty --all displays human-readable flag names, whereas tcgetattr() exposes the underlying bitmasks.
+
+5. Important Python 3.11 distinction
+
+Python 3.11 does not have tty.cfmakeraw() (introduced in Python 3.12).
+
+Use:
+
+python
+
+tty.setraw(fd)
+
+
+or implement the flag modifications yourself using termios.
+
+The official Python 3.11 documentation describes the implementation:
+
+Python 3.11 tty module documentation (https://docs.python.org/pa/3.11/library/tty.html?utm_source=chatgpt.com)
+
+One final practical detail: Always restore the original terminal attributes in a finally block. Otherwise, if your program exits unexpectedly, your shell may remain in raw mode, leaving echo and normal keyboard processing disabled.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
