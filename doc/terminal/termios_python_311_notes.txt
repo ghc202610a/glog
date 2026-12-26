@@ -210,7 +210,978 @@ Python 3.11 tty module documentation (https://docs.python.org/pa/3.11/library/tt
 One final practical detail: Always restore the original terminal attributes in a finally block. Otherwise, if your program exits unexpectedly, your shell may remain in raw mode, leaving echo and normal keyboard processing disabled.
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+GMC-800 USB/serial protocol analysis for Debian 11/12 and Python 3.11
 
+There are several important distinctions here. The most significant is that the GMC-800 does not reliably conform to the older GQ-RFC1201 protocol documentation, despite what its user manual says.
+
+Your symptoms are consistent with a combination of:
+
+1. Protocol differences between the GMC-800 and older GMC models.
+2. Binary responses being interpreted as ASCII or fixed-length text.
+3. Serial receive-buffer handling and response framing.
+4. Firmware-specific SPI history-read limitations.
+5. Some known GQ firmware bugs that GeigerLog has worked around.
+
+I would not initially blame Debian 11/12 or Python 3.11. Linux termios could contribute, but there are documented firmware and protocol problems that closely match your observations.
+
+I'll distinguish documented behavior, GeigerLog implementation details, and things that still need verification against your particular firmware revision.
+
+1. The most important documentation discrepancy
+
+The GMC-800 manual says third-party developers should use GQ-RFC1201.
+
+However, GQ's own support forum contains an explicit clarification from its technical representative:
+
+- RFC1201 was originally intended for older GMC-280/300/320 models.
+- The GMC-800 uses a different protocol.
+- The GMC-800 returns four bytes for GETCPM, rather than the two bytes specified in RFC1201.
+
+This was confirmed in March 2024.  GQ Electronics+1
+
+The official documentation is available from:
+
+- GMC-800 User Guide (https://www.gqelectronicsllc.com/GMC-800UserGuide.pdf?srsltid=AfmBOop68fNocaPxXhJSWSKn9eGB34YtfWvKx3d3f_9REe4ouejc0Bwh&utm_source=chatgpt.com#page=28)
+- GQ software and protocol downloads (https://www.gqelectronicsllc.com/comersus/store/download.asp?utm_source=chatgpt.com)
+- GQ-RFC1201 protocol listing (https://www.gqelectronicsllc.com/comersus/store/download-oc.asp?utm_source=chatgpt.com)
+
+Important: RFC1201 is not a sufficiently authoritative protocol specification for implementing the GMC-800.
+
+The GMC-800 has additional commands, changed response formats, and different memory functionality.
+
+2. Serial port configuration
+
+The GMC-800 manual's GQ Terminal screenshot shows:
+
+Parameter | Setting
+Interface | USB Type-C
+Baud rate | 115200
+Data bits | 8
+Parity | None
+Stop bits | 1
+Flow control | None
+Format | 8N1
+
+The screenshot explicitly shows COM7,115200,n,8,1.  GQ Electronics
+
+I would start with these settings on Debian:
+
+python
+
+import serial
+
+ser = serial.Serial(
+    port="/dev/ttyACM0",  # verify actual device
+    baudrate=115200,
+    bytesize=serial.EIGHTBITS,
+    parity=serial.PARITY_NONE,
+    stopbits=serial.STOPBITS_ONE,
+    timeout=1.0,
+    write_timeout=1.0,
+    xonxoff=False,
+    rtscts=False,
+    dsrdtr=False,
+)
+
+
+The actual device could instead be /dev/ttyUSB0. Check:
+
+bash
+
+ls -l /dev/ttyUSB*
+ls -l /dev/ttyACM*
+dmesg | tail -40
+
+
+Also check permissions:
+
+bash
+
+groups
+
+
+If necessary:
+
+bash
+
+sudo usermod -aG dialout "$USER"
+
+
+Log out and back in afterwards.
+
+Important Linux/termios considerations
+
+For direct termios programming, the serial port should be in raw mode.
+
+In particular:
+
+- Disable canonical input.
+- Disable echo.
+- Disable signal processing.
+- Disable input translations.
+- Disable software flow control.
+- Disable hardware flow control.
+- Disable output post-processing.
+- Configure 8N1.
+- Avoid unintended modem-control-line handling.
+
+The important flags include:
+
+Flag | Desired state
+ICANON | Off
+ECHO | Off
+ISIG | Off
+IXON | Off
+IXOFF | Off
+IXANY | Off
+OPOST | Off
+CRTSCTS | Off
+CSIZE | CS8
+PARENB | Off
+CSTOPB | Off
+
+For a direct termios implementation, also pay attention to VMIN and VTIME.
+
+A particularly important distinction:
+
+A serial port opening successfully does not mean that the baud rate or communication protocol is correct.
+
+GeigerLog explicitly accounts for this. It tests actual device communication rather than treating successful port opening as proof of connectivity.  GitHub
+
+3. GETVER: why it intermittently works
+
+The expected command is:
+
+text
+
+<GETVER>>
+
+
+Hexadecimal:
+
+text
+
+3c 47 45 54 56 45 52 3e 3e
+
+
+An example GMC-800 response documented by users is:
+
+text
+
+GMC-800Re1.08
+
+
+As bytes:
+
+text
+
+47 4d 43 2d 38 30 30 52 65 31 2e 30 38
+
+
+That is 13 bytes, not necessarily the 14 bytes expected by older RFC1201 implementations.
+
+This is an important distinction.
+
+The older RFC1201 specifies a 14-character response for its older hardware format. Do not blindly impose that fixed response length on the GMC-800.
+
+A particularly interesting GeigerLog quirk
+
+The GeigerLog source contains this comment in its serial detection routine:
+
+python
+
+# calling getGMC_Version may fail after plugging in of device.
+# Somehow, calling GETCPM first breaks up this failure.
+# Strange.
+
+
+It actually sends:
+
+python
+
+ABRser.write(b'<GETCPM>>')
+
+
+Then drains the resulting data before requesting the version.
+
+It also waits briefly and reads the receive stream one byte at a time.
+
+This is not an ordinary protocol requirement documented by GQ. It is a workaround for observed device behavior.  GitHub
+
+My recommendation
+
+For initial detection, reproduce the GeigerLog sequence:
+
+1. Open serial port.
+2. Send GETCPM.
+3. Allow the response to arrive.
+4. Drain the response.
+5. Send GETVER.
+6. Read the response.
+7. Check for GMC at the beginning.
+
+Do not assume that the first command after opening USB will always work.
+
+Also, do not send multiple commands back-to-back without collecting the response to the previous command.
+
+This is especially important when testing with a direct termios implementation.
+
+4. GETSERIAL versus DSID: the 14-byte question
+
+This is probably the most important clarification concerning your serial-number problem.
+
+There are two distinct commands:
+
+text
+
+<GETSERIAL>>
+
+
+and:
+
+text
+
+<DSID>>
+
+
+They should not be treated as interchangeable.
+
+GETSERIAL
+
+The documented response format is:
+
+- 7 binary bytes.
+- Each byte contains two hexadecimal nibbles.
+- Each nibble represents one hexadecimal character.
+- Combined, the response represents a 14-character serial number.
+
+For example, a response:
+
+text
+
+F4 88 00 7E 05 12 34
+
+
+represents:
+
+text
+
+F488007E051234
+
+
+This is not a 14-byte ASCII response.
+
+It is seven binary bytes that must be converted to hexadecimal text.
+
+This distinction explains a lot of apparently strange results.
+
+For example, if you print the raw bytes as ASCII, you may see:
+
+text
+
+b'\xf4\x88\x00~\x05\x124'
+
+
+That is not corruption. It is the expected binary representation.
+
+A GQ support discussion explicitly confirms this seven-byte encoding.  GQ Electronics
+
+Correct Python decoding
+
+python
+
+ser.write(b'<GETSERIAL>>')
+
+raw = ser.read(7)
+
+if len(raw) == 7:
+    serial_number = raw.hex().upper()
+    print(serial_number)
+else:
+    print("Incomplete response:", raw.hex())
+
+
+That is the correct conversion for the documented format.
+
+DSID
+
+DSID is a separate command.
+
+GQ's technical representative clarified that DSID supplies the second part of the serial-number information, sometimes needed for firmware upgrades.
+
+A reported GMC-800 response was:
+
+python
+
+b'\xac\x994569\x03\x06'
+
+
+In hexadecimal:
+
+text
+
+AC 99 34 35 36 39 03 06
+
+
+Notice that this is eight bytes, not seven.
+
+DSID is therefore not simply another spelling of GETSERIAL.
+
+The GQ-800 support discussion identifies DSID separately from GETSERIAL and describes its purpose.  GQ Electronics
+
+Which should you use?
+
+Requirement | Command
+Standard 14-character serial number | GETSERIAL
+Additional device identification information | DSID
+Firmware identification | GETVER
+
+My interpretation: If the firmware GUI displays a 14-character serial number, GETSERIAL is the command to compare against it. Convert the seven returned bytes to uppercase hexadecimal before comparing.
+
+Do not append DSID to GETSERIAL and assume that the result is the GUI serial number.
+
+Also, don't discard leading zeroes.
+
+5. GETCPM and GETCPS: four-byte responses
+
+This is another important GMC-800 difference.
+
+The older RFC1201 describes GETCPM as a two-byte unsigned integer.
+
+The GMC-800 returns four bytes.
+
+Example reported by a GMC-800 owner:
+
+Command:
+
+text
+
+<GETCPM>>
+
+
+Response:
+
+text
+
+00 00 00 0C
+
+
+The resulting value is 12.
+
+The natural interpretation is a big-endian 32-bit unsigned integer:
+
+python
+
+raw = ser.read(4)
+
+if len(raw) == 4:
+    cpm = int.from_bytes(raw, byteorder="big")
+    print(cpm)
+
+
+Do not use the older two-byte decoding.
+
+The GQ representative explicitly confirmed the four-byte format because two bytes cannot represent the higher CPM values supported by the newer device.  GQ Electronics
+
+For GETCPS, also expect a four-byte response on the GMC-800, but verify its encoding empirically.
+
+6. SPIR: the 4096-byte problem
+
+Your SPIR observation deserves particular attention.
+
+There is a documented GQ firmware bug involving SPIR history reads.
+
+It was investigated extensively by the GeigerLog developer, ullix, and discussed with GQ technical support.
+
+The original investigation involved a GMC-300E Plus, firmware 4.20, rather than a GMC-800. Consequently, we should not automatically assume identical firmware behavior on the 800.
+
+Nevertheless, it is directly relevant to your 4096-byte symptom.
+
+The documented firmware bug
+
+The investigation found that certain firmware implementations effectively limit the requested length using:
+
+text
+
+length AND 0x0FFF
+
+
+An additional-byte problem was also observed.
+
+The reported behavior was:
+
+Requested bytes | Observed behavior
+0 | 1 byte
+32 | 33 bytes
+4095 | 4095 bytes
+4096 | 1 byte
+4128 | 33 bytes
+
+The GQ representative also acknowledged a 4096+1 limitation.
+
+Sources:
+
+- GQ Electronics
+- GQ Electronics
+
+Why this matters to your implementation
+
+Your observation:
+
+SPID stops at 4096 bytes read after timing out reading a couple hundred more bytes than that.
+
+There are several possible explanations:
+
+1. The device is returning an extra byte.
+2. The device is returning a different amount than requested.
+3. Your requested length is being interpreted differently by the firmware.
+4. The device is transmitting a response in multiple USB packets.
+5. Your read implementation is treating a partial read as a complete response.
+6. The command is encountering a firmware-specific history boundary.
+
+USB packet boundaries are not necessarily application-protocol boundaries.
+
+A USB serial driver can deliver data in multiple chunks even when the device considers it one response.
+
+Recommended SPIR chunk sizes
+
+For initial testing, I would use:
+
+Chunk | Recommendation
+512 | Diagnostic
+1024 | Diagnostic
+2048 | Preferred initial test
+4095 | Boundary test
+4096 | Avoid as initial production setting
+
+The GeigerLog developer specifically reported using 2048-byte chunks as a practical workaround for the older firmware bug.  GQ Electronics
+
+I would start with 2048, not 4096.
+
+Address calculation
+
+SPIR uses a memory address and a requested length.
+
+Conceptually:
+
+text
+
+<SPIR[address][length]>>
+
+
+The older protocol uses three address bytes and two length bytes.
+
+For example:
+
+text
+
+Address: 000000
+Length:  0800
+
+
+The address for the next 2048-byte block becomes:
+
+text
+
+Address: 000800
+Length:  0800
+
+
+Then:
+
+text
+
+Address: 001000
+Length:  0800
+
+
+And so forth.
+
+The important point is that the address must advance by the number of bytes actually accepted as valid, not merely the number of bytes your application attempted to read.
+
+Do not confuse timeout with end-of-data
+
+With Python serial:
+
+python
+
+data = ser.read(2048)
+
+
+A timeout can return fewer bytes than requested.
+
+Therefore:
+
+python
+
+len(data) != 2048
+
+
+does not necessarily mean the device has reached the end of memory.
+
+You need to distinguish:
+
+- Requested length.
+- Bytes actually received.
+- Bytes still waiting in the serial driver.
+- Whether the device has completed its response.
+
+This is especially important for SPIR.
+
+7. GeigerLog's extra-byte handling
+
+There is another interesting detail in the GeigerLog implementation.
+
+Its GMC communication code contains a function called:
+
+python
+
+cleanExtrabytes()
+
+
+The function examines:
+
+python
+
+GMC_DataSerial.in_waiting
+
+
+and drains additional received bytes.
+
+The reason is that some GMC firmware implementations leave unexpected bytes in the receive stream.
+
+Those bytes can contaminate the next command's response.
+
+For example:
+
+1. Issue GETCPM.
+2. Receive the expected four bytes.
+3. One unexpected byte remains.
+4. Issue GETVER.
+5. Read the leftover byte as the beginning of the version response.
+6. Everything appears shifted or corrupted.
+
+This can produce precisely the sort of intermittent behavior you describe.
+
+The GeigerLog source also contains special handling for different GMC generations and response formats.  GitHub+1
+
+Important implementation distinction
+
+Do not indiscriminately flush the receive buffer after every command.
+
+You could accidentally discard valid response data.
+
+Instead:
+
+- Know the expected response length for each command.
+- Read the expected response.
+- Check whether additional bytes remain.
+- Record any additional bytes.
+- Only discard them after establishing that they are genuinely extraneous.
+
+For debugging, I would log every transaction in this format:
+
+text
+
+TX: 3c 47 45 54 56 45 52 3e 3e
+RX expected: 13
+RX actual:   13
+RX hex:      47 4d 43 2d 38 30 30 52 65 31 2e 30 38
+EXTRA:       none
+
+
+That will make stream misalignment much easier to identify.
+
+8. The GeigerLog source and firmware-specific workarounds
+
+The relevant upstream project is:
+
+GeigerLog SourceForge project (https://sourceforge.net/projects/geigerlog/?utm_source=chatgpt.com)
+
+The primary GMC implementation file is:
+
+GeigerLog gdev_gmc.py source (https://github.com/ckuethe/geigerlog/blob/master/gdev_gmc.py?utm_source=chatgpt.com)
+
+One qualification: the GitHub repository is a separate source mirror/fork, not the authoritative current SourceForge development distribution. The code is useful for inspecting implementation techniques, but I would compare it with the actual GeigerLog release before copying any code.
+
+The most interesting GeigerLog implementation details are:
+
+Feature | GeigerLog behavior
+Baud detection | Tests actual communication
+Baud rates | Includes 57600 and 115200
+GETVER | Uses a preliminary GETCPM workaround
+GETCPM | Different response lengths for different GMC generations
+GETCPS | Handles high-bit masking on older hardware
+Extra bytes | Explicit cleanup routine
+SPIR | Firmware-specific workaround options
+SPIR chunking | Supports firmware-specific adjustments
+Device identification | Model and serial number checks
+
+There are also configurable SPIR workarounds in GeigerLog:
+
+ini
+
+GMC_SPIRbugfix = auto
+GMC_SPIRpage = auto
+
+
+The developer recommends retaining the automatic setting unless testing demonstrates that a manual override is necessary.
+
+The support discussion specifically directs users to these options and the comments in getGMC_SPIR().  GQ Electronics
+
+One other historical point: GeigerLog's GMC implementation credits Phil Gillaspy's GQ-GMC-ICD documentation as a major source of its command implementation.
+
+That documentation is worth examining alongside GQ's RFC files.
+
+9. GMC-800-specific commands and differences
+
+The February 2024 GQ support discussion is particularly useful because it lists commands actually identified on the GMC-800.
+
+The list includes:
+
+Command | Purpose
+GETVER | Firmware/model identification
+GETSERIAL | Serial number
+DSID | Additional device identification
+GETCPM | Current CPM
+GETCPS | Current CPS
+GETDATETIME | Read clock
+SETDATETIME | Set clock
+GETCFG | Read configuration
+ECFG | Configuration-related operation
+WCFG | Write configuration
+CFGUPDATE | Apply configuration changes
+HEARTBEAT | Continuous data reporting
+SPI_ID | SPI memory identification
+SPIR | SPI memory read
+SPIPW | SPI memory page write
+SPISE | SPI memory erase-related command
+SetSPISA | Set SPI address
+GetSPISA | Read SPI address
+
+GQ clarified that several commands are new compared with older GMC models.
+
+It also explained that:
+
+- Some older calibration and alarm functions are no longer used.
+- The SPI commands concern memory storage.
+- SPI_ID returns the SPI EEPROM chip ID.
+- SPIPW writes EEPROM pages.
+- DSID supplies additional serial-number information.
+
+Source:  GQ Electronics
+
+Do not assume that the older GMC-300 memory layout or RFC1201 command semantics apply to the GMC-800.
+
+In particular, I would not start experimenting with SPI erase or write commands while debugging reads.
+
+10. A better Python 3.11 diagnostic implementation
+
+For your situation, I would separate the serial transport from the GMC protocol.
+
+That way you can determine whether a failure is:
+
+- A serial-driver problem.
+- A timing problem.
+- A response-framing problem.
+- A firmware problem.
+
+Here is a basic diagnostic implementation.
+
+python
+
+import serial
+import time
+
+
+PORT = "/dev/ttyUSB0"
+BAUD = 115200
+
+
+def open_device():
+
+    ser = serial.Serial(
+        PORT,
+        BAUD,
+        bytesize=8,
+        parity="N",
+        stopbits=1,
+        timeout=0.25,
+        write_timeout=1,
+        xonxoff=False,
+        rtscts=False,
+        dsrdtr=False
+    )
+
+    return ser
+
+
+def dump_rx(ser):
+
+    waiting = ser.in_waiting
+
+    if waiting:
+        data = ser.read(waiting)
+        print("EXTRA:", data.hex(" "))
+
+    return waiting
+
+
+def transact(ser, command, expected_length):
+
+    # Inspect stale data before sending.
+    dump_rx(ser)
+
+    tx = command.encode("ascii")
+
+    print("\nTX:", tx.hex(" "))
+
+    ser.write(tx)
+    ser.flush()
+
+    received = bytearray()
+    start = time.monotonic()
+
+    while len(received) < expected_length:
+
+        remaining = expected_length - len(received)
+
+        chunk = ser.read(remaining)
+
+        if chunk:
+            received.extend(chunk)
+
+        if time.monotonic() - start > 5:
+            break
+
+    print("EXPECTED:", expected_length)
+    print("RECEIVED:", len(received))
+    print("HEX:", received.hex(" "))
+
+    return bytes(received)
+
+
+def main():
+
+    with open_device() as ser:
+
+        # Preliminary GETCPM.
+        data = transact(ser, "<GETCPM>>", 4)
+
+        time.sleep(0.1)
+
+        # GETVER.
+        data = transact(ser, "<GETVER>>", 13)
+
+        print("VERSION:", repr(data))
+
+        # GETSERIAL.
+        data = transact(ser, "<GETSERIAL>>", 7)
+
+        if len(data) == 7:
+            print("SERIAL:", data.hex().upper())
+
+        # DSID.
+        data = transact(ser, "<DSID>>", 8)
+
+        print("DSID:", data.hex(" "))
+
+
+if __name__ == "__main__":
+    main()
+
+
+A few qualifications:
+
+- The GETVER length of 13 is based on the reported GMC-800 response example, not a universal guarantee.
+- DSID's eight-byte example is observed behavior; verify against your firmware.
+- The timeout loop is deliberately diagnostic, not a complete protocol implementation.
+- Do not use this simplistic transaction routine for SPIR. Large binary transfers need a separate implementation.
+- ser.flush() waits for outgoing transmission; it does not clear the receive buffer.
+
+I would also timestamp each byte arrival during the next stage of debugging.
+
+11. What I would investigate on Debian specifically
+
+There are several things worth checking before changing your Python implementation.
+
+USB device identification
+
+bash
+
+lsusb
+
+
+Then:
+
+bash
+
+dmesg -w
+
+
+Unplug and reconnect the GMC-800.
+
+Determine whether it appears as:
+
+- CDC ACM (/dev/ttyACM*)
+- USB-to-serial bridge (/dev/ttyUSB*)
+
+This distinction matters because the underlying Linux drivers differ.
+
+USB serial driver
+
+bash
+
+lsmod | grep -E 'cdc_acm|usbserial|ftdi|cp210x|ch341'
+
+
+Check device properties:
+
+bash
+
+udevadm info -a -n /dev/ttyUSB0
+
+
+Replace the device name as necessary.
+
+Port configuration
+
+If using a conventional USB serial device:
+
+bash
+
+stty -F /dev/ttyUSB0 -a
+
+
+Look for:
+
+text
+
+115200
+cs8
+-parenb
+-cstopb
+-crtscts
+-ixon
+-ixoff
+
+
+Note that stty output is useful for inspection but doesn't establish that your application has correctly configured all serial-port state.
+
+Competing processes
+
+Make sure no other program is accessing the device:
+
+bash
+
+fuser -v /dev/ttyUSB0
+
+
+Potential conflicts include:
+
+- ModemManager.
+- Another serial terminal.
+- Another Python process.
+- GeigerLog itself.
+
+Do not run two independent readers against the same serial device.
+
+12. One potentially important firmware complication
+
+There is a development history worth knowing about.
+
+GeigerLog's developer reported in February 2024 that GMC-800 support required additional work because its protocol differed from the older GMC devices.
+
+There is also a later hardware distinction:
+
+GMC-800Re2.00 is not simply another firmware revision of the original GMC-800.
+
+In July 2026, the GeigerLog developer reported that Re2.00 uses different hardware and required additional software changes, including deliberate communication slowdowns.
+
+That means the firmware revision is particularly important when comparing results from different GMC-800 devices.  SourceForge+1
+
+13. My recommended debugging priorities
+
+I would approach this in the following order:
+
+Priority | Test | What it establishes
+1 | 115200 8N1, no flow control | Basic transport configuration
+2 | GETCPM, read 4 bytes | Basic binary communication
+3 | GETVER, read response | ASCII response framing
+4 | GETSERIAL, read 7 bytes | Correct serial-number decoding
+5 | DSID, read and inspect separately | Additional device identification
+6 | Repeat GETVER 20 times | Intermittent communication
+7 | SPIR 512 bytes | Basic history reading
+8 | SPIR 1024 bytes | Larger transfer
+9 | SPIR 2048 bytes | Practical chunk size
+10 | SPIR 4095 bytes | Boundary behavior
+11 | Examine residual bytes | Extra-byte and framing problems
+
+For SPIR, I would also compare the returned data between repeated reads of the same address. If the contents differ, you may have a timing, address, or response-alignment problem rather than simply a short read.
+
+14. The information I would like to pin down
+
+There are three particularly useful details that would let me narrow this down considerably.
+
+1. What exact firmware version does your GMC-800 report?
+
+For example:
+
+text
+
+GMC-800Re1.08
+
+
+Or:
+
+text
+
+GMC-800Re2.00
+
+
+This is important because of the hardware changes discussed above.
+
+2. What does your GETSERIAL actually return?
+
+Ideally, provide the raw hexadecimal bytes, not the Python ASCII representation.
+
+For example:
+
+text
+
+TX: 3c 47 45 54 53 45 52 49 41 4c 3e 3e
+
+RX: f4 88 00 ce 08 14 c7
+
+
+Also provide what the firmware GUI displays.
+
+3. For SPIR, what exact command are you transmitting?
+
+I particularly want to see:
+
+- The complete command in hexadecimal.
+- The three address bytes.
+- The two length bytes.
+- Requested response length.
+- Actual response length.
+- Whether the extra bytes remain in in_waiting.
+
+That will distinguish a firmware length bug from a Python read-loop problem.
+
+Bottom line
+
+My current assessment:
+
+- GETSERIAL: Seven binary bytes, converted to 14 hexadecimal characters. Not 14 ASCII bytes.
+- DSID: Separate additional identification command, not a replacement for GETSERIAL.
+- GETVER: Treat as a variable-length ASCII response on the GMC-800; 13 bytes is a documented real-world example.
+- GETCPM/GETCPS: Four-byte responses, unlike the older RFC1201 specification.
+- SPIR: Start with 2048-byte chunks; investigate the documented 4096-boundary and extra-byte firmware behavior.
+- Extra bytes: Explicitly handled in GeigerLog and potentially responsible for intermittent command corruption.
+- termios: Use raw 115200 8N1 with all flow control disabled.
+- GETVER initialization: Try the GeigerLog preliminary GETCPM-and-drain workaround.
+
+I think the most productive next step is to compare your actual Python transaction traces against GeigerLog's GMC implementation, particularly the serial detection and SPIR routines. That should help isolate what is firmware behavior versus what is happening in the Linux serial stack.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
