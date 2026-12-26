@@ -1186,6 +1186,395 @@ My current assessment:
 I think the most productive next step is to compare your actual Python transaction traces against GeigerLog's GMC implementation, particularly the serial detection and SPIR routines. That should help isolate what is firmware behavior versus what is happening in the Linux serial stack.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+When implementing serial-port I/O in Python 3.11 using os.open(), termios, and select.select(), the cleanest approach is to treat read readiness and write readiness as two separate operations, each with its own timeout.
+
+The important distinction is:
+
+- select() with the descriptor in the read list waits until data is available to read.
+- select() with the descriptor in the write list waits until the descriptor can accept data for writing.
+- You should not use write readiness when implementing a read timeout, or vice versa.
+- Use a single overall deadline for each operation rather than restarting the timeout every time select() is called.
+
+I would structure the implementation around two independent functions:
+
+python
+
+read(fd, size, timeout)
+write(fd, data, timeout)
+
+
+Both functions use select.select(), but with different descriptor lists.
+
+1. Opening and configuring the serial device
+
+For low-level serial I/O, I recommend opening the device in nonblocking mode and managing timeouts yourself.
+
+python
+
+import os
+import tty
+import termios
+
+fd = os.open(
+    "/dev/ttyUSB0",
+    os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK
+)
+
+# Save original terminal settings.
+old_settings = termios.tcgetattr(fd)
+
+# Configure raw mode.
+tty.setraw(fd, termios.TCSANOW)
+
+# Explicitly configure nonblocking terminal reads.
+attrs = termios.tcgetattr(fd)
+attrs[6][termios.VMIN] = 1
+attrs[6][termios.VTIME] = 0
+termios.tcsetattr(fd, termios.TCSANOW, attrs)
+
+
+You would also configure the baud rate, parity, stop bits, hardware flow control, and other serial parameters as needed.
+
+The important settings here are:
+
+- O_NONBLOCK: prevents os.read() and os.write() from unexpectedly blocking.
+- VMIN = 1: establishes a minimum character count for terminal reads.
+- VTIME = 0: disables the terminal driver's own read timeout.
+
+This leaves timeout management entirely under your control through select().
+
+2. Implementing read with timeout
+
+For a read operation, use:
+
+python
+
+select.select([fd], [], [], timeout)
+
+
+The descriptor belongs in the first argument, which is the read-ready list.
+
+I recommend using time.monotonic() to maintain an overall timeout.
+
+python
+
+import select
+import time
+import os
+import errno
+
+
+def serial_read(fd, size, timeout=None):
+    """
+    Read up to size bytes.
+
+    timeout:
+        None = wait indefinitely
+        0    = nonblocking
+        > 0  = timeout in seconds
+
+    Returns whatever bytes were received, including
+    a potentially partial result when the timeout expires.
+    """
+
+    result = bytearray()
+
+    deadline = (
+        None if timeout is None
+        else time.monotonic() + timeout
+    )
+
+    while len(result) < size:
+
+        if deadline is None:
+            remaining = None
+        else:
+            remaining = deadline - time.monotonic()
+
+            if remaining <= 0:
+                break
+
+        readable, _, _ = select.select(
+            [fd], [], [], remaining
+        )
+
+        if not readable:
+            break
+
+        try:
+            data = os.read(fd, size - len(result))
+
+        except BlockingIOError:
+            continue
+
+        except InterruptedError:
+            continue
+
+        if not data:
+            break
+
+        result.extend(data)
+
+    return bytes(result)
+
+
+There are a few important details here.
+
+First: select() tells you that a read should not block, but it does not guarantee that the requested number of bytes is available.
+
+For example, if you request 100 bytes, you might receive 12 bytes. The loop continues waiting for the remaining 88 bytes.
+
+Second: the timeout is an overall timeout, not a per-read timeout.
+
+Suppose you request 100 bytes with a 2-second timeout. If 10 bytes arrive every 0.5 seconds, the operation still times out after approximately 2 seconds.
+
+Third: returning partial data on timeout is generally useful for serial communications. You can then decide whether incomplete messages should be discarded or retained for the next read.
+
+3. Implementing write with timeout
+
+Writing is similar, except that the descriptor belongs in the second argument:
+
+python
+
+select.select([], [fd], [], timeout)
+
+
+This waits until the serial device is ready to accept additional output.
+
+The write operation must also account for partial writes.
+
+python
+
+def serial_write(fd, data, timeout=None):
+    """
+    Write all bytes in data.
+
+    timeout:
+        None = wait indefinitely
+        0    = nonblocking
+        > 0  = timeout in seconds
+
+    Returns the number of bytes written.
+
+    Raises TimeoutError if the operation times out.
+    """
+
+    data = memoryview(data)
+    total = len(data)
+    written = 0
+
+    deadline = (
+        None if timeout is None
+        else time.monotonic() + timeout
+    )
+
+    while written < total:
+
+        if deadline is None:
+            remaining = None
+        else:
+            remaining = deadline - time.monotonic()
+
+            if remaining <= 0:
+                raise TimeoutError(
+                    f"Write timeout: {written}/{total} bytes written"
+                )
+
+        _, writable, _ = select.select(
+            [], [fd], [], remaining
+        )
+
+        if not writable:
+            raise TimeoutError(
+                f"Write timeout: {written}/{total} bytes written"
+            )
+
+        try:
+            count = os.write(fd, data[written:])
+
+        except BlockingIOError:
+            continue
+
+        except InterruptedError:
+            continue
+
+        if count == 0:
+            continue
+
+        written += count
+
+    return written
+
+
+The important distinction is that a write can be partially successful.
+
+For example:
+
+1. You request to write 1000 bytes.
+2. select() reports that the descriptor is writable.
+3. os.write() accepts 256 bytes.
+4. The remaining 744 bytes still need to be written.
+5. You wait for write readiness again.
+
+This is why the write operation needs a loop just like the read operation.
+
+4. Important: handling a zero timeout
+
+There is one small adjustment I would make to the preceding implementations.
+
+A timeout of zero should mean poll immediately and perform I/O if ready, rather than immediately returning without checking readiness.
+
+In both functions, replace:
+
+python
+
+remaining = deadline - time.monotonic()
+
+if remaining <= 0:
+    break
+
+
+with:
+
+python
+
+remaining = max(0.0, deadline - time.monotonic())
+
+
+For the write function, use the same calculation, but retain the timeout exception when select() returns no writable descriptors.
+
+This gives you three useful timeout modes:
+
+Timeout | Behavior
+None | Block indefinitely
+0 | Poll without blocking
+Positive value | Wait up to the specified duration
+
+5. A few serial-specific considerations
+
+There are some subtleties worth understanding when using select() with serial devices.
+
+A. Write-ready doesn't mean transmission completed
+
+This is particularly important.
+
+When:
+
+python
+
+select.select([], [fd], [], timeout)
+
+
+returns your descriptor in the writable list, it means the operating system can accept additional output.
+
+It does NOT mean that the bytes have physically transmitted over the serial connection.
+
+The data may still be sitting in the kernel's serial transmit buffer.
+
+If you need to wait until pending output has physically drained, you can use:
+
+python
+
+termios.tcdrain(fd)
+
+
+However, tcdrain() does not provide a timeout argument. Consequently, it should not be treated as part of your timeout-controlled write implementation.
+
+B. Hardware flow control
+
+If hardware flow control (RTS/CTS) is enabled, the serial transmitter might be unable to transmit because the remote device is not permitting transmission.
+
+This is another reason to distinguish between:
+
+- Successfully accepting bytes into the operating system's transmit buffer.
+- Successfully transmitting those bytes over the physical serial connection.
+
+Your serial_write() timeout controls the former, not necessarily the latter.
+
+C. Restore terminal settings
+
+When closing the device, restore its original configuration:
+
+python
+
+try:
+    # Serial communications
+    pass
+
+finally:
+    termios.tcsetattr(
+        fd,
+        termios.TCSANOW,
+        old_settings
+    )
+
+    os.close(fd)
+
+
+6. Recommended overall architecture
+
+I would keep the implementation relatively simple:
+
+text
+
+SerialPort
+    |
+    +-- open()
+    |     os.open()
+    |     termios.tcgetattr()
+    |     tty.setraw()
+    |
+    +-- configure()
+    |     baud rate
+    |     parity
+    |     stop bits
+    |     flow control
+    |
+    +-- read(size, timeout)
+    |     |
+    |     +-- select([fd], [], [], timeout)
+    |     +-- os.read()
+    |     +-- accumulate received bytes
+    |     +-- return partial or complete data
+    |
+    +-- write(data, timeout)
+    |     |
+    |     +-- select([], [fd], [], timeout)
+    |     +-- os.write()
+    |     +-- handle partial writes
+    |     +-- return bytes written
+    |
+    +-- close()
+          restore termios settings
+          os.close()
+
+
+My recommendation
+
+I would avoid combining read and write readiness into a single select() operation inside either function.
+
+Keep them independent:
+
+python
+
+# Read
+select.select([fd], [], [], timeout)
+
+# Write
+select.select([], [fd], [], timeout)
+
+
+This makes timeout behavior much easier to reason about, test, and debug.
+
+For reference, these are particularly useful resources:
+
+- Python 3.11 select documentation (https://docs.python.org/pa/3.11/library/select.html?utm_source=chatgpt.com)
+- Python 3.11 tty documentation (https://docs.python.org/pa/3.11/library/tty.html?utm_source=chatgpt.com)
+- Python 3.11 os documentation (https://docs.python.org/3.11/library/os.html?utm_source=chatgpt.com)
+- pySerial POSIX implementation (https://github.com/pyserial/pyserial/blob/master/serial/serialposix.py?utm_source=chatgpt.com) — particularly interesting because it implements essentially this same approach.
+
+One additional suggestion: Look at the POSIX implementation of pySerial. Its read() and write() implementations are good practical references for handling serial timeouts, partial writes, EAGAIN, and device disconnection.
+
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
