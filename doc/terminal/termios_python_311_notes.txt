@@ -210,6 +210,8 @@ Python 3.11 tty module documentation (https://docs.python.org/pa/3.11/library/tt
 One final practical detail: Always restore the original terminal attributes in a finally block. Otherwise, if your program exits unexpectedly, your shell may remain in raw mode, leaving echo and normal keyboard processing disabled.
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+https://chatgpt.com/s/t_6b2f7d1556f48191a2240939d9eaded4
+
 GMC-800 USB/serial protocol analysis for Debian 11/12 and Python 3.11
 
 There are several important distinctions here. The most significant is that the GMC-800 does not reliably conform to the older GQ-RFC1201 protocol documentation, despite what its user manual says.
