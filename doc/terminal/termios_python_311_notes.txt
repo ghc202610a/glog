@@ -1577,6 +1577,98 @@ One additional suggestion: Look at the POSIX implementation of pySerial. Its rea
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+No. serial is not part of Python's standard library. It is provided by a third-party package called pySerial.
+
+There is an important distinction:
+
+Name | What it is
+serial | Python module you import
+pySerial | Third-party Python library
+python3-serial | Debian package that installs pySerial
+termios | Python standard-library module on Linux
+select | Python standard-library module
+os | Python standard-library module
+
+Debian 11 and Debian 12
+
+Both distributions provide pySerial through their Debian repositories.
+
+Distribution | Debian package | pySerial version
+Debian 11 (Bullseye) | python3-serial | 3.5~b0-1
+Debian 12 (Bookworm) | python3-serial | 3.5-1.1
+
+Sources:  Debian Packages+2
+
+Install it using:
+
+bash
+
+sudo apt update
+sudo apt install python3-serial
+
+
+Then:
+
+python
+
+import serial
+
+ser = serial.Serial(
+    port="/dev/ttyUSB0",
+    baudrate=115200,
+    timeout=2,
+    write_timeout=2
+)
+
+data = ser.read(100)
+
+ser.write(b"Hello")
+
+
+Is pySerial the same as using os.open(), termios, and select?
+
+No. They accomplish essentially the same task, but at different abstraction levels.
+
+pySerial:
+
+- Handles opening and configuring serial devices.
+- Handles baud rates, parity, stop bits, and flow control.
+- Provides read and write timeouts.
+- Handles platform-specific serial implementations.
+- Provides a convenient file-like interface.
+
+Native Python (os, termios, select):
+
+- Gives you direct control over the file descriptor.
+- Lets you implement your own timeout behavior.
+- Gives you more control over partial reads and writes.
+- Avoids an additional dependency.
+- Is Linux/POSIX-specific in this implementation.
+
+One important consideration
+
+pySerial actually uses the same underlying Linux mechanisms you're considering.
+
+Its POSIX implementation uses:
+
+- os.open()
+- termios
+- select()
+- os.read()
+- os.write()
+
+So pySerial isn't an alternative to those mechanisms so much as a higher-level implementation built on them.  pySerial
+
+My recommendation
+
+If you're developing a Linux-specific serial communications application and want precise control over read/write timeouts, I think your native approach using os, termios, and select is perfectly reasonable.
+
+If portability across Linux, Windows, and macOS matters, pySerial is probably the better choice.
+
+One additional advantage of pySerial: You can study its POSIX implementation as a reference for your own implementation:
+
+pySerial POSIX source code (https://github.com/pyserial/pyserial/blob/master/serial/serialposix.py?utm_source=chatgpt.com)
+
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
