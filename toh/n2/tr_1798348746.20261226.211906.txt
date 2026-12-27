@@ -1,0 +1,2069 @@
+1798348746.20261226.211906
+Script started on 2026-12-26 21:19:06-08:00 [COMMAND="gcdownload.py /dev/ttyACM0 /dev/ttyACM0" TERM="linux" TTY="/dev/tty1" COLUMNS="240" LINES="67"]
+1798348746 1798348746_2026_12_26_211906 time.struct_time(tm_year=2026, tm_mon=12, tm_mday=26, tm_hour=21, tm_min=19, tm_sec=6, tm_wday=5, tm_yday=360, tm_isdst=0)
+*** SUCCESS: do_getserial bytes: 7
+*** SUCCESS: do_getver bytes: 13
+ERROR: sioread: incomplete result_len: 0x72 vs. requested: 0x200, partial result: 0001ff01ffffffffffffffffffffffffffffffffffffffffffff00ffffffffff01ffffffffffffffffffffff01ffffffffffffff0104ffffffffff0101ffffffffffffffff3cff020f0000060200003c140000782800012c64000258c80004b1904160000043160000438700004477800044, (reads, selects, nodata) = (114, 11720, 0)
+ERROR: sioread: incomplete result_len: 0x63 vs. requested: 0x18e, partial result: ed800044fa0000000200010000000f04d4c6ff1e010002ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, (reads, selects, nodata) = (99, 10267, 0)
+ERROR: sioread: incomplete result_len: 0x4a vs. requested: 0xb9, partial result: ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff, (reads, selects, nodata) = (74, 7546, 0)
+*** SUCCESS: do_getcfg bytes: 512
+
+do_get_flash_data: <SPIR_000000_0800>>
+OK: do_get_flash_data: read_result_len = 0x1111
+do_get_flash_data: <SPIR_001111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_001911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_002111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_002911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_003111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_003911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_004111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_004911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_005111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_005911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_006111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_006911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_007111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_007911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_008111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_008911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_009111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_009911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_00a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_00a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_00b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_00b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_00c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_00c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_00d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_00d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_00e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_00e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_00f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_00f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_010111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_010911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_011111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_011911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_012111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_012911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_013111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_013911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_014111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_014911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_015111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_015911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_016111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_016911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_017111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_017911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_018111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_018911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_019111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_019911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_01a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_01a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_01b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_01b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_01c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_01c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_01d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_01d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_01e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_01e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_01f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_01f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_020111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_020911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_021111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_021911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_022111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_022911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_023111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_023911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_024111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_024911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_025111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_025911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_026111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_026911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_027111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_027911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_028111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_028911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_029111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_029911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_02a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_02a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_02b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_02b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_02c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_02c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_02d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_02d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_02e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_02e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_02f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_02f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_030111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_030911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_031111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_031911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_032111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_032911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_033111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_033911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_034111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_034911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_035111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_035911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_036111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_036911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_037111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_037911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_038111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_038911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_039111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_039911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_03a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_03a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_03b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_03b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_03c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_03c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_03d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_03d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_03e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_03e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_03f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_03f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_040111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_040911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_041111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_041911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_042111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_042911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_043111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_043911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_044111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_044911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_045111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_045911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_046111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_046911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_047111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_047911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_048111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_048911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_049111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_049911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_04a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_04a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_04b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_04b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_04c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_04c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_04d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_04d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_04e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_04e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_04f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_04f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_050111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_050911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_051111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_051911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_052111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_052911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_053111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_053911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_054111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_054911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_055111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_055911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_056111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_056911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_057111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_057911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_058111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_058911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_059111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_059911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_05a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_05a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_05b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_05b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_05c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_05c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_05d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_05d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_05e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_05e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_05f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_05f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_060111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_060911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_061111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_061911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_062111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_062911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_063111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_063911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_064111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_064911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_065111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_065911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_066111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_066911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_067111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_067911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_068111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_068911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_069111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_069911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_06a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_06a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_06b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_06b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_06c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_06c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_06d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_06d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_06e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_06e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_06f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_06f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_070111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_070911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_071111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_071911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_072111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_072911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_073111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_073911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_074111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_074911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_075111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_075911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_076111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_076911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_077111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_077911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_078111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_078911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_079111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_079911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_07a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_07a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_07b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_07b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_07c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_07c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_07d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_07d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_07e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_07e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_07f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_07f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_080111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_080911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_081111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_081911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_082111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_082911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_083111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_083911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_084111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_084911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_085111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_085911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_086111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_086911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_087111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_087911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_088111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_088911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_089111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_089911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_08a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_08a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_08b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_08b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_08c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_08c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_08d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_08d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_08e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_08e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_08f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_08f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_090111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_090911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_091111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_091911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_092111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_092911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_093111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_093911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_094111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_094911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_095111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_095911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_096111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_096911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_097111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_097911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_098111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_098911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_099111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_099911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_09a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_09a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_09b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_09b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_09c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_09c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_09d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_09d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_09e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_09e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_09f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_09f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a0111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a0911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a1111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a1911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a2111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a2911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a3111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a3911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a4111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a4911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a5111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a5911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a6111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a6911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a7111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a7911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a8111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a8911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a9111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0a9911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0aa111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0aa911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ab111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ab911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ac111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ac911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ad111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ad911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ae111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ae911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0af111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0af911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b0111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b0911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b1111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b1911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b2111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b2911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b3111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b3911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b4111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b4911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b5111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b5911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b6111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b6911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b7111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b7911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b8111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b8911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b9111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0b9911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ba111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ba911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0bb111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0bb911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0bc111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0bc911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0bd111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0bd911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0be111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0be911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0bf111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0bf911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c0111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c0911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c1111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c1911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c2111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c2911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c3111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c3911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c4111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c4911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c5111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c5911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c6111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c6911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c7111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c7911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c8111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c8911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c9111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0c9911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ca111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ca911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0cb111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0cb911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0cc111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0cc911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0cd111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0cd911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ce111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ce911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0cf111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0cf911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d0111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d0911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d1111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d1911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d2111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d2911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d3111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d3911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d4111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d4911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d5111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d5911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d6111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d6911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d7111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d7911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d8111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d8911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d9111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0d9911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0da111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0da911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0db111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0db911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0dc111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0dc911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0dd111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0dd911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0de111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0de911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0df111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0df911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e0111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e0911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e1111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e1911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e2111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e2911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e3111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e3911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e4111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e4911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e5111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e5911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e6111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e6911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e7111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e7911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e8111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e8911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e9111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0e9911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ea111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ea911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0eb111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0eb911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ec111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ec911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ed111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ed911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ee111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ee911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ef111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ef911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f0111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f0911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f1111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f1911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f2111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f2911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f3111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f3911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f4111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f4911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f5111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f5911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f6111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f6911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f7111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f7911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f8111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f8911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f9111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0f9911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0fa111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0fa911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0fb111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0fb911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0fc111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0fc911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0fd111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0fd911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0fe111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0fe911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ff111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_0ff911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_100111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_100911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_101111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_101911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_102111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_102911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_103111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_103911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_104111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_104911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_105111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_105911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_106111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_106911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_107111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_107911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_108111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_108911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_109111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_109911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_10a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_10a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_10b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_10b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_10c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_10c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_10d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_10d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_10e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_10e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_10f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_10f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_110111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_110911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_111111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_111911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_112111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_112911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_113111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_113911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_114111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_114911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_115111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_115911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_116111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_116911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_117111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_117911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_118111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_118911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_119111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_119911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_11a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_11a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_11b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_11b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_11c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_11c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_11d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_11d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_11e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_11e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_11f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_11f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_120111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_120911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_121111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_121911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_122111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_122911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_123111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_123911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_124111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_124911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_125111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_125911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_126111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_126911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_127111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_127911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_128111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_128911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_129111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_129911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_12a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_12a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_12b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_12b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_12c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_12c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_12d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_12d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_12e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_12e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_12f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_12f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_130111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_130911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_131111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_131911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_132111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_132911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_133111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_133911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_134111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_134911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_135111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_135911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_136111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_136911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_137111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_137911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_138111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_138911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_139111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_139911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_13a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_13a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_13b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_13b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_13c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_13c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_13d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_13d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_13e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_13e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_13f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_13f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_140111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_140911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_141111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_141911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_142111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_142911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_143111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_143911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_144111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_144911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_145111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_145911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_146111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_146911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_147111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_147911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_148111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_148911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_149111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_149911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_14a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_14a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_14b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_14b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_14c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_14c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_14d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_14d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_14e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_14e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_14f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_14f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_150111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_150911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_151111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_151911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_152111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_152911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_153111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_153911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_154111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_154911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_155111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_155911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_156111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_156911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_157111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_157911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_158111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_158911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_159111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_159911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_15a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_15a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_15b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_15b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_15c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_15c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_15d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_15d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_15e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_15e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_15f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_15f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_160111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_160911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_161111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_161911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_162111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_162911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_163111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_163911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_164111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_164911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_165111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_165911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_166111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_166911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_167111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_167911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_168111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_168911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_169111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_169911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_16a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_16a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_16b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_16b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_16c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_16c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_16d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_16d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_16e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_16e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_16f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_16f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_170111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_170911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_171111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_171911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_172111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_172911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_173111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_173911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_174111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_174911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_175111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_175911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_176111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_176911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_177111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_177911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_178111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_178911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_179111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_179911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_17a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_17a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_17b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_17b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_17c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_17c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_17d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_17d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_17e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_17e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_17f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_17f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_180111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_180911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_181111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_181911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_182111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_182911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_183111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_183911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_184111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_184911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_185111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_185911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_186111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_186911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_187111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_187911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_188111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_188911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_189111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_189911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_18a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_18a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_18b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_18b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_18c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_18c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_18d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_18d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_18e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_18e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_18f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_18f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_190111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_190911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_191111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_191911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_192111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_192911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_193111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_193911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_194111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_194911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_195111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_195911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_196111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_196911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_197111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_197911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_198111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_198911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_199111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_199911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_19a111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_19a911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_19b111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_19b911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_19c111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_19c911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_19d111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_19d911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_19e111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_19e911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_19f111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_19f911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a0111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a0911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a1111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a1911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a2111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a2911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a3111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a3911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a4111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a4911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a5111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a5911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a6111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a6911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a7111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a7911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a8111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a8911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a9111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1a9911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1aa111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1aa911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ab111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ab911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ac111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ac911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ad111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ad911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ae111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ae911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1af111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1af911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b0111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b0911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b1111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b1911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b2111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b2911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b3111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b3911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b4111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b4911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b5111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b5911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b6111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b6911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b7111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b7911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b8111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b8911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b9111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1b9911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ba111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ba911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1bb111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1bb911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1bc111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1bc911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1bd111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1bd911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1be111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1be911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1bf111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1bf911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c0111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c0911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c1111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c1911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c2111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c2911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c3111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c3911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c4111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c4911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c5111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c5911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c6111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c6911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c7111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c7911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c8111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c8911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c9111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1c9911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ca111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ca911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1cb111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1cb911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1cc111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1cc911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1cd111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1cd911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ce111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ce911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1cf111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1cf911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d0111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d0911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d1111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d1911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d2111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d2911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d3111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d3911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d4111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d4911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d5111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d5911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d6111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d6911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d7111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d7911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d8111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d8911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d9111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1d9911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1da111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1da911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1db111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1db911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1dc111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1dc911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1dd111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1dd911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1de111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1de911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1df111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1df911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e0111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e0911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e1111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e1911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e2111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e2911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e3111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e3911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e4111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e4911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e5111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e5911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e6111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e6911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e7111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e7911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e8111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e8911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e9111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1e9911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ea111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ea911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1eb111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1eb911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ec111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ec911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ed111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ed911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ee111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ee911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ef111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ef911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f0111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f0911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f1111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f1911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f2111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f2911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f3111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f3911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f4111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f4911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f5111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f5911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f6111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f6911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f7111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f7911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f8111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f8911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f9111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1f9911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1fa111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1fa911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1fb111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1fb911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1fc111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1fc911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1fd111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1fd911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1fe111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1fe911_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ff111_0800>>
+OK: do_get_flash_data: read_result_len = 0x800
+do_get_flash_data: <SPIR_1ff911_06ef>>
+OK: do_get_flash_data: read_result_len = 0x6ef
+do_get_flash_data: returning len: 0x200000
+
+
+
+*** SUCCESS: do_get_data_flash
+{"GETVER": ["GMC-800Re2.01"], "GETSER": ["16:00:31:36:36:35:24"], "GETVOLT": [""], "GETCPM": [""]} <_io.TextIOWrapper name='<stderr>' mode='w' encoding='utf-8'>
+GETVER, b'GMC-800Re2.01', GMC-800Re2.01
+GETSER, b'\x16\x001665$', 16:00:31:36:36:35:24
+GETCFG length: 0x200
+SPIR length: 0x200000
+Done.
+
+Script done on 2026-12-26 21:31:37-08:00 [COMMAND_EXIT_CODE="0"]
