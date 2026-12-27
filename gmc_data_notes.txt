@@ -2377,6 +2377,7 @@ That will establish whether pre08 is selecting the right record layout for your 
 
 The important result: we have found the real decoder. Your raw SPIR dump is an appropriate input; it does not need GQ downloader formatting.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+https://chatgpt.com/s/t_6b306cfcc97c8191a856252eb24df658
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
