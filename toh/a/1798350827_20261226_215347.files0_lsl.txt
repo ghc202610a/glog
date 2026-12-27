@@ -1,0 +1,10 @@
+-rw-r--r-- 1 root root    163 Dec 26 21:53 ./1798350827_20261226_215347.files0
+-rwxr-xr-x 1 root root  28738 Dec  9 13:49 ./gcdownload.py
+-rwxr-xr-x 1 root root    223 Dec  9 13:44 ./gcdownload.sh
+-rwxr-xr-x 1 root root 378864 Apr  2  2026 ./lprint
+-rwxr-xr-x 1 root root    326 Dec  9 12:51 ./mkhashes.sh
+-rwxr-xr-x 1 root root    308 Jun 26  2025 ./mnt_debdvd1.sh
+-rwxr-xr-x 1 root root     67 Jun 26  2025 ./nowdir.sh
+-rwxr-xr-x 1 root root     38 Jun 26  2025 ./now.sh
+-rwxr-xr-x 1 root root    803 Apr  2  2026 ./pappl-makeresheader
+-rwx------ 1 root root    188 Dec  9 13:39 ./ulbbak.sh
