@@ -1,0 +1,2396 @@
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+GeigerLog: GMC-800 file formats, offline ingestion, and DIY data generation
+
+The important distinction is that GeigerLog has two different ways of handling data:
+
+1. Device communication: talking to a GMC-800, downloading its configuration and historical measurements, and recording live measurements.
+2. File-based operation: loading previously recorded measurements, maintaining its own database, importing spectra, and analysing data without a connected Geiger counter.
+
+For a DIY GMC-800 data-generation project, the second capability is particularly interesting. You do not necessarily need to emulate the USB device or reproduce its entire communication protocol. You can generate suitable data files and let GeigerLog do the analysis.
+
+1. Which GeigerLog version is actually upstream?
+
+The official project is maintained by ullix on SourceForge.
+
+There are two version references worth distinguishing:
+
+Version | Status | Significance
+2.1 | Official published release | Latest stable release listed in the official download directory
+2.2pre08 | Development prerelease | Later GMC-800 support, including the revised GMC-800Re2.00 hardware
+
+The official download directory identifies GeigerLog 2.1 as its published release. The developer's July 2026 announcement identifies 2.2pre08 as a development version.  SourceForge+1
+
+Official upstream resources:
+
+- GeigerLog official SourceForge project and downloads (https://sourceforge.net/projects/geigerlog/files/?utm_source=chatgpt.com)
+- GeigerLog 2.2pre08 development announcement (https://sourceforge.net/p/geigerlog/discussion/devel2/thread/45f3846467/?utm_source=chatgpt.com)
+- GeigerLog 2.2pre07 development announcement (https://sourceforge.net/p/geigerlog/discussion/devel2/thread/5c4a2ae51d/?utm_source=chatgpt.com)
+- GeigerLog official manual and release files (https://sourceforge.net/projects/geigerlog/files/?utm_source=chatgpt.com)
+
+What about GitHub?
+
+There is also a GitHub repository:
+
+- GeigerLog GitHub code mirror/fork by ckuethe (https://github.com/ckuethe/geigerlog/blob/master/gglobs.py?utm_source=chatgpt.com)
+
+Its source is useful for examining implementation details, particularly GMC configuration and device handling. However, I would not identify it as the authoritative upstream release repository. SourceForge is the developer's official distribution and development location.
+
+One important GMC-800 compatibility issue: the new GMC-800Re2.00 hardware is not equivalent to the earlier GMC-800. The developer explicitly documents this incompatibility. Consequently, the exact GeigerLog development version matters when interpreting device-specific files and settings.  SourceForge
+
+2. The GMC-800 CFG file: what it actually contains
+
+This is an important distinction: GMC configuration data and GMC measurement history are two entirely different data structures.
+
+The GMC configuration is a binary memory image, not an ordinary INI configuration file.
+
+The GeigerLog source identifies:
+
+- GMC-300 family: typically 256 bytes of configuration.
+- GMC-500/600 family: typically 512 bytes.
+- GMC-800: uses the 512-byte configuration layout in the inspected implementation.
+
+The configuration contains device settings rather than measurement records.
+
+Examples of configuration fields include:
+
+Configuration field | Meaning
+SSID | Wi-Fi network name
+Password | Wi-Fi password
+Website | Upload destination
+URL | Upload endpoint
+UserID | GMCMap user identification
+CounterID | GMCMap counter identification
+Period | Upload interval
+WiFi | Wi-Fi enable state
+FET | Device-specific setting
+Calibration | Count-to-dose conversion parameters
+Other settings | Firmware/device-specific options
+
+The source code has a configuration-field mapping table, with different byte offsets and field lengths for different GMC models.
+
+See:
+
+- GMC configuration implementation (https://github.com/ckuethe/geigerlog/blob/master/gdev_gmc.py)
+- GMC configuration layout and device properties (https://github.com/ckuethe/geigerlog/blob/master/gglobs.py)
+
+Simplest DIY CFG input
+
+For your purposes, there are three possibilities:
+
+A. Raw binary configuration
+
+Generate a 512-byte binary image representing the GMC-800 configuration memory.
+
+Technically:
+
+- 512 consecutive bytes.
+- Byte offsets have defined meanings.
+- Integer fields have device-specific widths.
+- Text fields occupy fixed-length regions.
+- Some values use particular byte ordering.
+- Unused regions may contain zeroes or 0xFF.
+
+This is the closest representation to the actual device configuration.
+
+B. Python byte array
+
+The GeigerLog implementation also uses an in-memory byte array for configuration.
+
+A developer can represent the same information as:
+
+python
+
+gmc_cfg = bytes(512)
+
+
+Or construct it from a list of integer byte values.
+
+This is convenient for developing a simulator, but it is not automatically a supported standalone file-import format.
+
+C. Human-readable configuration
+
+An ordinary text file containing:
+
+ini
+
+[Device]
+Model = GMC-800
+
+
+is useful for your own simulator, but it is not equivalent to the GMC's binary CFG memory image.
+
+GeigerLog's geigerlog.cfg and custom.cfg are application configuration files, not GMC hardware configuration dumps.
+
+That distinction is essential.
+
+3. SPIR: GMC historical flash data
+
+This is probably the more interesting format for your project.
+
+SPIR is the GMC command used to read historical measurement data from the counter's internal memory.
+
+In other words:
+
+- CFG represents device configuration.
+- SPIR retrieves historical measurement records.
+
+The GMC protocol uses commands wrapped in angle brackets. The historical-memory operation uses the SPIR command family.
+
+A historical-memory download is fundamentally a binary operation.
+
+It is not a CSV file, and it is not a stream of ASCII CPM values.
+
+Technical characteristics
+
+The important characteristics are:
+
+Property | Description
+Representation | Binary
+Storage | GMC internal flash/history memory
+Access | Serial communication protocol
+Retrieval | SPIR command
+Interpretation | GeigerLog GMC history parser
+Output | Time-indexed measurement records
+Empty memory | Can contain unused 0xFF regions
+Parsing | Device- and firmware-dependent
+
+GeigerLog has configuration options governing:
+
+- SPIR page size.
+- SPIR read-length correction.
+- Memory size.
+- History parsing.
+- Handling of unused flash regions.
+
+Its source also defines fullhist, which controls whether reading history stops when a sufficiently large unused region is encountered.
+
+The implementation details are in the GMC device source (https://github.com/ckuethe/geigerlog/blob/master/gdev_gmc.py) and the global configuration structures (https://github.com/ckuethe/geigerlog/blob/master/gglobs.py).
+
+What should a DIY SPIR file contain?
+
+There are two possible objectives.
+
+Objective 1: Generate a real GMC-compatible historical flash image.
+
+You would need to reproduce the actual binary record layout, including:
+
+- Record boundaries.
+- Timestamp representation.
+- Count representation.
+- Record types.
+- Empty-memory markers.
+- Any firmware-specific fields.
+
+This is more complicated than generating a normal measurement CSV.
+
+Objective 2: Generate offline measurements for GeigerLog.
+
+This is considerably simpler.
+
+Generate GeigerLog's supported CSV input instead of pretending that your file is a physical GMC flash dump.
+
+That gives you the same practical ability to analyse historical measurements without implementing the GMC communication protocol.
+
+I would pursue objective 2 first.
+
+One caveat: the exact GMC-800 SPIR record offsets, field widths and timestamp encoding should be taken from the matching official-version parser, rather than inferred from a generic GMC-300 or GMC-500 example. I would not invent those offsets for a synthetic binary generator.
+
+4. Other offline file types GeigerLog can use
+
+The following are particularly relevant.
+
+The source code maintains separate paths for its own log files, history files, GMC binary files, Gamma-Scout files and AmbioMon files.  GitHub
+
+File type | Purpose | Offline use
+.csv | GeigerLog measurement data | Yes
+.db | GeigerLog SQLite database | Yes
+.bin | GMC historical data | Yes, with appropriate parser
+.dat | Gamma-Scout historical data | Yes
+.CAM | AmbioMon data | Yes
+.CPS | AmbioMon data | Yes
+.csv | Gamma spectroscopy | Yes
+.cfg | GeigerLog configuration | Application settings
+.settings | GeigerLog interface/settings state | Application settings
+
+Let's examine the useful ones.
+
+A. GeigerLog CSV measurement files
+
+This is the best starting point for DIY data generation.
+
+GeigerLog maintains CSV paths for its logging and history datasets.
+
+Conceptually, the data are time-indexed measurements.
+
+The principal variables include:
+
+Variable | Meaning
+CPM | Counts per minute
+CPS | Counts per second
+CPM1st | First tube CPM
+CPS1st | First tube CPS
+CPM2nd | Second tube CPM
+CPS2nd | Second tube CPS
+CPM3rd | Third tube CPM
+CPS3rd | Third tube CPS
+Temp | Temperature
+Press | Atmospheric pressure
+Humid | Relative humidity
+Xtra | Additional device-specific measurement
+
+The exact variables available depend on the device and configuration.
+
+For a simple simulated GMC-800, you could start with:
+
+text
+
+DateTime,CPM,CPS
+2026-12-26 12:00:00,24,0
+2026-12-26 12:00:01,25,1
+2026-12-26 12:00:02,23,0
+2026-12-26 12:00:03,27,1
+2026-12-26 12:00:04,26,0
+
+
+Important: This is an illustrative data structure, not a guarantee that those exact headers and ordering satisfy every GeigerLog CSV import mode. Use a CSV exported by the installed GeigerLog version as the definitive template.
+
+B. SQLite database (.db)
+
+GeigerLog also maintains its own database-backed logging and history storage.
+
+The source explicitly defines:
+
+- logDBPath
+- hisDBPath
+- currentDBPath
+
+This means it can maintain separate logging and historical datasets using SQLite.
+
+SQLite is particularly useful for a DIY project because it provides:
+
+- Structured timestamped records.
+- Numeric measurement columns.
+- Queryable historical datasets.
+- Efficient storage.
+- Offline operation.
+- Easy generation from Python.
+
+However, don't assume that an arbitrary SQLite database with similarly named columns will be accepted. The database schema must match GeigerLog's own schema.
+
+I would generate CSV first and let GeigerLog create its own database.
+
+C. Gamma-Scout .dat
+
+GeigerLog has a separate historical-data file path for Gamma-Scout devices.
+
+This is a device-specific binary format.
+
+It is not a general-purpose radiation-data interchange format.
+
+Useful if you have existing Gamma-Scout recordings, but not the best target for your GMC-800 simulator.
+
+D. AmbioMon .CAM and .CPS
+
+GeigerLog also maintains file handling for AmbioMon data.
+
+The two extensions are explicitly identified in its global file-path definitions.
+
+These are device-specific data formats, rather than generic text-based measurement files.
+
+Again, there is little benefit in reproducing these formats for a GMC-800 project.
+
+E. Gamma spectroscopy CSV
+
+This is a particularly useful independent offline capability.
+
+GeigerLog added gamma-spectrum analysis in its 2.0 development history and subsequent releases.
+
+The spectrum input is remarkably simple:
+
+csv
+
+Channel,Counts
+0,2
+1,4
+2,7
+3,12
+4,19
+5,31
+6,48
+7,72
+8,95
+9,113
+
+
+The documented format is:
+
+Channel Number or Gamma-Energy in keV, Counts
+
+You can also provide energy-calibrated spectra directly.
+
+GeigerLog can:
+
+- Display spectra.
+- Fit gamma peaks.
+- Identify gamma lines from isotope references.
+- Display Compton edges.
+- Display single- and double-escape peaks.
+- Perform spectrum calibration.
+
+The developer documents this input format in the Gamma Spectra discussion (https://sourceforge.net/p/geigerlog/discussion/gammaspectra/thread/779b0193ce/).  SourceForge
+
+This is a completely independent file-based analysis capability. No Geiger counter needs to be connected.
+
+5. Other GMC-related file formats worth knowing about
+
+There is an important distinction between files supported by GeigerLog and files supported by GQ's own Windows software.
+
+GQ's official Data Viewer supports:
+
+- .bin — downloaded GMC historical data.
+- .csv — exported historical measurements.
+- .rbn — real-time binary recordings.
+- .htm / .html — HTML-formatted recordings.
+
+GQ's Data Viewer can replay downloaded history and export it to Excel-compatible CSV.  GQ Electronics
+
+These formats should not be assumed interchangeable.
+
+Format | Origin | GeigerLog relevance
+GMC .bin | GQ historical-memory download | Direct GMC history pathway
+GMC .rbn | GQ real-time recording | Convert to CSV if necessary
+GMC .csv | GQ Data Viewer export | Potentially useful as measurement input
+HTML | GQ recording/export | Better converted to CSV
+SQLite | GeigerLog | Native application database
+Spectrum CSV | Independent spectrometer | Direct spectroscopy input
+
+The .rbn format is worth investigating if you eventually want to support simulated real-time recordings as well as historical measurements.
+
+I would not make it your first development target.
+
+6. The simplest DIY GMC-800 input architecture
+
+My recommendation is to separate your project into three independent file generators.
+
+Generator 1: GMC configuration generator
+
+Output:
+
+text
+
+gmc800.cfg
+
+
+Internally:
+
+text
+
+512-byte binary configuration image
+
+
+Purpose:
+
+- Store configuration values.
+- Reproduce the device configuration representation.
+- Experiment with calibration and device settings.
+- Provide a reference configuration for your simulator.
+
+Don't confuse this with GeigerLog's geigerlog.cfg.
+
+Generator 2: GMC historical-data generator
+
+Output:
+
+text
+
+gmc800.bin
+
+
+Purpose:
+
+- Experiment with GMC historical memory.
+- Generate simulated historical measurements.
+- Eventually reproduce the actual SPIR flash representation.
+
+I would make this a second-stage project because the actual binary record layout needs to be established first.
+
+Generator 3: GeigerLog measurement generator
+
+Output:
+
+text
+
+gmc800_history.csv
+
+
+Purpose:
+
+- Generate timestamped CPM/CPS data.
+- Simulate radiation levels.
+- Generate historical measurement sequences.
+- Test GeigerLog's graphing and analysis.
+- Operate without any connected GMC hardware.
+
+This is the easiest and most immediately useful route.
+
+7. What I would actually implement
+
+I would use Python and a common internal measurement structure.
+
+For example:
+
+python
+
+measurement = {
+    "timestamp": "2026-12-26 12:00:00",
+    "CPM": 24,
+    "CPS": 0,
+    "CPM1st": 24,
+    "CPS1st": 0,
+    "Temp": 21.5,
+    "Press": 1013.2,
+    "Humid": 45.0
+}
+
+
+Then have separate exporters:
+
+text
+
+measurement model
+       |
+       +----> GeigerLog CSV
+       |
+       +----> SQLite database
+       |
+       +----> GMC CFG binary
+       |
+       +----> GMC SPIR binary
+       |
+       +----> GQ RBN (future)
+
+
+The CSV exporter should be developed first.
+
+The binary exporters should use independently verified format specifications rather than assumptions about the device memory layout.
+
+8. Important: what GeigerLog can do without a GMC-800
+
+You can use GeigerLog offline for quite a lot.
+
+Function | Requires GMC connected?
+Load historical measurements | No
+Plot CPM/CPS | No
+Calculate statistics | No
+Moving averages | No
+Histogram analysis | No
+Poisson distribution analysis | No
+Compare historical datasets | No
+Analyse gamma spectra | No
+Fit gamma peaks | No
+Work with previously downloaded GMC history | No
+Analyse previously downloaded Gamma-Scout history | No
+Read current GMC configuration | Yes
+Download current GMC flash history | Yes
+Monitor live CPM/CPS | Yes
+
+GeigerLog's official project also distributes genuine flight recordings, synthetic datasets and gamma spectra. These are useful for testing the offline capabilities without having to manufacture your own inputs.  SourceForge
+
+9. My recommended development priorities
+
+For a DIY GMC-800 file-input project, I would rank the formats as follows:
+
+Priority | Format | Difficulty | Value
+1 | GeigerLog CSV | Very low | Very high
+2 | GeigerLog SQLite | Low | High
+3 | GMC CFG binary | Medium | High
+4 | GMC SPIR binary | High | Very high
+5 | GQ RBN | High | Medium
+6 | Gamma spectrum CSV | Very low | High
+
+The particularly interesting combination is CFG + SPIR.
+
+Together they represent two different aspects of the GMC-800:
+
+- CFG: what the instrument is configured to do.
+- SPIR: what the instrument has historically measured.
+
+CSV provides the simplest bridge into GeigerLog's analysis environment.
+
+10. Source files I would examine next
+
+These are the most useful implementation references:
+
+Source | Why it matters
+gdev_gmc.py (https://github.com/ckuethe/geigerlog/blob/master/gdev_gmc.py) | GMC communication, configuration and historical-data processing
+gglobs.py (https://github.com/ckuethe/geigerlog/blob/master/gglobs.py) | Data structures, file paths and global settings
+geigerlog.cfg (https://github.com/ckuethe/geigerlog/blob/master/geigerlog.cfg) | Application configuration
+Official GeigerLog 2.1 manual | User-facing file and history workflows
+Official development releases | Newer GMC-800 implementation
+
+One qualification: the GitHub code is useful for source exploration, but I would verify any binary-layout conclusions against the corresponding official SourceForge release before implementing a compatible file generator.
+
+Bottom line
+
+I would not start by building a complete GMC-800 USB emulator.
+
+I would build a GMC-800 offline file laboratory with:
+
+1. A 512-byte CFG generator.
+2. A verified SPIR historical-flash parser and generator.
+3. A CSV measurement generator compatible with GeigerLog.
+4. An optional SQLite exporter.
+5. A gamma-spectrum CSV generator.
+
+That gives you a way to experiment with the instrument's configuration, historical data, and radiation measurements independently of the physical device.
+
+The next particularly valuable step would be a byte-level examination of the actual GMC-800 CFG and SPIR parsers in the official GeigerLog 2.2pre08 source. That would let us establish the exact offsets, field widths, endianness, timestamps, record boundaries and termination markers, and distinguish a genuinely compatible GMC-800 binary file from a merely plausible synthetic one.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Yes. If your Python reader already produces the GMC-800 CFG and SPIR data as raw, linear binary dumps, you should be able to avoid downloader-utility formatting entirely.
+
+The important distinction is whether GeigerLog accepts the raw device-memory representation or expects a GeigerLog-specific wrapper or import format.
+
+Those are not necessarily the same thing.
+
+For interoperability, I'd separate the files into:
+
+Your Python output | Desired GeigerLog input | What needs checking
+Raw CFG dump | GMC configuration | Whether GeigerLog can load a standalone binary CFG
+Raw SPIR dump | GMC historical memory | Whether its history parser accepts a file rather than a serial-device response
+Raw sequential binary | Historical measurements | Record framing and parser expectations
+CSV generated from decoded SPIR | GeigerLog history | CSV import schema
+
+No added headers, timestamps, checksums, or downloader-specific metadata should be necessary if the raw dump already contains the original device bytes and GeigerLog has a file-loading path for that representation.
+
+However, a serial response and a raw memory dump can differ: the response may include protocol framing, command identifiers, or status bytes that aren't part of the underlying flash contents.
+
+1. Correction: GeigerLog already has a raw GMC binary-history import pathway
+
+This is the key finding.
+
+The GeigerLog manual explicitly documents:
+
+History → GMC Series → Get History from GMC Binary File
+
+Its purpose is to read a binary history file created by an earlier GeigerLog version or by different software, parse it, and create a normal GeigerLog history database.
+
+Therefore, your Python reader's raw .bin output is a legitimate interoperability candidate. It does not inherently need to be converted into CSV or wrapped in a downloader-specific format.  Studylib
+
+The GeigerLog developer also explicitly recommends binary history files over GMC CSV exports, describing the latter as requiring substantial reworking.  SourceForge
+
+There is even an upstream developer utility called geiger_SPIRparseTest.py, which writes:
+
+- default.hist.bin — binary data as read from the device.
+- default.hist.log — human-readable decoded data.
+- A parsed history log with timestamps.
+
+That is particularly relevant because it establishes that the developer's own workflow preserves the original binary readout.  GQ Electronics
+
+Official upstream:
+
+- GeigerLog SourceForge downloads (https://sourceforge.net/projects/geigerlog/files/?utm_source=chatgpt.com)
+- GMC SPIR parsing discussion (https://www.gqelectronicsllc.com/forum/topic.asp?TOPIC_ID=4453&utm_source=chatgpt.com)
+
+2. Your SPIR binary: likely the simplest route
+
+If your Python reader produces the same logical byte stream as GeigerLog's binary-history importer expects:
+
+Use the raw binary file directly.
+
+No:
+
+- CSV conversion.
+- ASCII hex conversion.
+- Added timestamps.
+- Additional record headers.
+- Downloader-specific metadata.
+- Repackaging.
+
+One qualification: the file must contain the expected memory data, not necessarily the literal serial transaction including command and response framing.
+
+Also, GeigerLog's historical parser is firmware-sensitive. Its own documentation discusses SPIR page sizes, read-length corrections and firmware-specific bugs.  GitHub+1
+
+3. CFG is a different story
+
+I have not found an equivalent documented menu operation for importing a standalone GMC hardware CFG binary.
+
+GeigerLog's configuration editor is primarily a device-communication feature:
+
+- Read the counter's active configuration.
+- Display and edit settings.
+- Write settings back to the counter.
+
+So I would distinguish:
+
+File | Direct offline GeigerLog import
+Raw SPIR .bin | Yes, through GMC Binary History import, subject to compatible layout
+Raw CFG .bin | No documented standalone import pathway
+GeigerLog geigerlog.cfg | Yes, application configuration, but different format
+GeigerLog history .hisdb | Yes
+
+4. One critical GMC-800 qualification
+
+The latest upstream development version I found is GeigerLog 2.2pre08, dated July 4, 2026.
+
+It specifically addresses the new GMC-800Re2.00 hardware, which the developer says is incompatible with earlier GeigerLog versions.  SourceForge
+
+Therefore, test your binary against the exact hardware/firmware parser rather than assuming all GMC-800 flash dumps are interchangeable.
+
+5. What I need to establish exact compatibility
+
+There are just two details:
+
+1. SPIR: Does your Python reader save the concatenated flash-page payload as raw bytes, or does it save the complete serial response including protocol bytes?
+2. CFG: Is your output the complete 512-byte configuration-memory image, exactly as read, or a decoded/reconstructed configuration?
+
+With those answers, we can establish whether your existing outputs are already directly interoperable.
+
+My preferred outcome: your Python reader writes two untouched binary files, gmc800.cfg.bin and gmc800.spir.bin, and GeigerLog imports the SPIR file directly. No intermediate utility, no reformatting, no redundant conversion.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+You're right to challenge this. I conflated three separate things: the GMC-800's configuration memory, its historical-data flash memory, and GeigerLog's binary-file import interface.
+
+Let's straighten out the architecture.
+
+1. CFG and SPIR are separate memory regions
+
+The CFG data are not embedded in the SPIR historical-data dump.
+
+They are separately accessed through different GMC commands.
+
+Property | CFG | SPIR
+Purpose | Instrument configuration | Historical measurements
+Protocol command | GETCFG | SPIR
+Memory | Configuration memory | History flash
+Size | 512 bytes | Variable-length read
+Contents | Settings, calibration, device parameters | Timestamped measurement records and associated tags
+File representation | Raw binary | Raw binary
+Needed to decode history? | Useful metadata, but not necessarily required | Yes
+
+The upstream GeigerLog source explicitly identifies 512-byte configuration memory for the newer GMC family and has a separate GMC-800 configuration mapping.  GitHub+1
+
+2. Correction on the SPIR memory size
+
+There is another important correction.
+
+The GMC-800 user manual specifies 2 MB of onboard flash for data storage, not 4 MB.
+
+That is:
+
+- 2 MB = 2,097,152 bytes.
+- 2²¹ bytes.
+- Not 2²² bytes (4,194,304 bytes).
+
+Scribd+1
+
+This is the physical storage capacity stated in the manual. It does not automatically establish that every firmware version exposes every byte through SPIR.
+
+The SPIR protocol itself uses a three-byte address and a two-byte read length. The requested data are returned as a raw byte array.  GQ Electronics
+
+So I would treat your proposed 4 MB file as an unverified assumption, not a GMC-800 requirement.
+
+3. Do you need both files?
+
+For a complete instrument snapshot, yes, I recommend keeping both:
+
+text
+
+GMC800/
+    snapshot/
+        gmc800.cfg.bin
+        gmc800.spir.bin
+
+
+But they serve different purposes.
+
+CFG file
+
+Preserves the instrument's configuration at acquisition time.
+
+This is useful for recovering:
+
+- Calibration settings.
+- History recording mode.
+- Recording intervals.
+- Threshold settings.
+- Device-specific settings.
+- Other configuration metadata.
+
+SPIR file
+
+Preserves the historical measurement memory.
+
+This is the actual input needed for GeigerLog's GMC historical-data parser.
+
+You do not need to merge CFG into SPIR. Do not prepend or append the CFG bytes to the SPIR file.
+
+GeigerLog's historical parser interprets the history stream independently.
+
+The GeigerLog manual documents the binary-history import separately from device configuration operations.  Studylib+1
+
+4. Acquisition order and consistency
+
+This is where your question gets particularly important.
+
+There is no reason to assume that reading CFG and SPIR requires a special flash-locking operation.
+
+They are separate read operations.
+
+However, the history memory can change while the instrument is operating and recording.
+
+The GeigerLog manual explicitly warns that GMC devices cannot reliably perform simultaneous logging and history downloading because of their computational limitations.  Studylib
+
+I would use this acquisition procedure:
+
+Step | Operation | Purpose
+1 | Read GETCFG | Capture current settings
+2 | Read device identity/version | Record hardware and firmware
+3 | Read SPIR memory | Acquire historical data
+4 | Read GETCFG again | Check whether settings changed
+5 | Compare CFG files | Detect configuration changes
+6 | Save acquisition metadata separately | Document the snapshot
+
+The two CFG reads should normally match if nobody changes the settings during acquisition.
+
+The history dump is a different matter.
+
+If the counter continues recording during SPIR acquisition, the history can change during the read. You could potentially get a dump containing records from different points in the recording process.
+
+For the cleanest snapshot:
+
+- Stop or disable history recording before acquisition if preserving a perfectly static history image is essential.
+- Avoid simultaneous live logging.
+- Do not erase history.
+- Do not write configuration changes during acquisition.
+- Read the history.
+- Restore the desired recording configuration afterward, if necessary.
+
+There is no need to rewrite the flash simply to obtain a consistent read.
+
+One qualification: disabling history recording changes the configuration and can interrupt data collection. For ordinary read-only acquisition, I'd first try the download with recording left untouched and inspect whether the device firmware permits a stable read.
+
+5. Does GeigerLog accept the two raw files directly?
+
+Here is the distinction I should have made earlier:
+
+File | GeigerLog offline import | Status
+512-byte raw CFG | No documented standalone CFG import command | Requires device interface or custom reader
+Raw SPIR history BIN | Yes, through Get History from GMC Binary File | Supported pathway, subject to parser compatibility
+GeigerLog HISDB | Yes | Native history database
+
+The GeigerLog developer's own geiger_SPIRparseTest.py demonstrates saving the binary data read from the device as default.hist.bin, without converting the underlying history bytes into CSV first.  GQ Electronics
+
+This is exactly the precedent you want.
+
+6. My recommended snapshot design
+
+I would have your Python application produce:
+
+text
+
+GMC800_Snapshot/
+│
+├── gmc800.cfg.bin       # 512 bytes
+├── gmc800.spir.bin      # Raw historical memory
+│
+└── metadata.txt         # Your own acquisition notes
+
+
+The metadata could contain:
+
+text
+
+Model: GMC-800
+Firmware: [detected version]
+Config size: 512
+History capacity: 2097152
+CFG acquisition: [timestamp]
+SPIR acquisition: [timestamp]
+SPIR start address: 0
+SPIR requested length: [actual length]
+SPIR returned length: [actual length]
+
+
+These are descriptive metadata, not bytes to insert into either binary file.
+
+Keep the original binary dumps immutable.
+
+7. The one thing I would verify before declaring compatibility
+
+The GMC-800Re2.00 is a special case.
+
+GeigerLog 2.2pre08 specifically introduced support for that revised hardware, and its developer explicitly warns that it is incompatible with previous GeigerLog versions.  SourceForge
+
+Consequently, the older GMC-500/600 memory assumptions should not automatically be applied to the GMC-800.
+
+Official references:
+
+- GeigerLog 2.2pre08 upstream announcement (https://sourceforge.net/p/geigerlog/discussion/devel2/thread/45f3846467/?utm_source=chatgpt.com)
+- GMC communication implementation (https://github.com/ckuethe/geigerlog/blob/master/gdev_gmc.py?utm_source=chatgpt.com)
+- GQ GMC-800 user manual (https://www.gqelectronicsllc.com/GMC-800UserGuide.pdf?srsltid=AfmBOop5gLepE6ehUQ5OGRAu2ePbaa2uODcTuWwe_pZCL6w7onXm_F9I&utm_source=chatgpt.com#page=16)
+- GeigerLog SPIR parser example (https://www.gqelectronicsllc.com/forum/topic.asp?TOPIC_ID=4453&utm_source=chatgpt.com)
+
+Bottom line
+
+Your proposed architecture is correct:
+
+1. Read CFG independently: 512 bytes.
+2. Read SPIR independently: historical flash contents.
+3. Preserve both original binary files.
+4. Do not combine them.
+5. Do not add downloader formatting.
+6. Import SPIR into GeigerLog using its GMC Binary File history importer.
+7. Retain CFG as associated instrument metadata.
+
+One final detail would let me make this much more precise: Is your GMC-800 running original GQ firmware, or RadPro firmware?
+
+That distinction matters because it determines which device protocol and history parser we should target.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+GMC-800 firmware: stock GQ vs. Rad Pro, and compatibility with your September 2026 unit
+
+Yes, there is alternative firmware for the GMC-800. It is called Rad Pro, developed by Gissio as an open-source firmware project.
+
+However, given your description of a factory GMC-800 manufactured around September 2026, there is an important hardware distinction that changes my recommendation.
+
+I would keep your unit on its original GQ firmware and concentrate on offline file interoperability. I would not attempt a firmware change just to get GeigerLog working.
+
+1. What is Rad Pro?
+
+Rad Pro  is an alternative firmware for several Geiger counters, including the earlier hardware revision of the GMC-800.
+
+Its features include:
+
+- Real-time radiation monitoring.
+- Historical data logging.
+- Accumulated dose calculations.
+- Statistical averaging.
+- Configurable alarms.
+- Data streaming to external services.
+- Export and analysis functionality.
+- Random-number generation.
+
+It is open source under the MIT license.
+
+Official project:
+
+Rad Pro GitHub repository (https://github.com/Gissio/radpro?utm_source=chatgpt.com)
+
+The project includes:
+
+- Firmware source code.
+- Device-specific installation instructions.
+- Technical documentation.
+- Release history.
+- Simulator.
+
+It is a genuine alternative firmware, not simply a Windows utility or a different data viewer.
+
+2. The critical issue: GMC-800Re2.00
+
+On July 4, 2026, GeigerLog's developer, ullix, published an important hardware compatibility announcement.
+
+The new GMC-800 reports itself as:
+
+GMC-800Re2.00
+
+Despite retaining the GMC-800 product name, it uses substantially different hardware.
+
+The developer explicitly states that this revision is incompatible with previous GeigerLog versions and Rad Pro.
+
+Source:
+
+GeigerLog 2.2pre08 announcement (https://sourceforge.net/p/geigerlog/discussion/devel2/thread/45f3846467/?utm_source=chatgpt.com)
+
+There is also a discussion on the GQ technical support forum:
+
+GMC-800Re2.00 hardware incompatibility announcement (https://gqelectronicsllc.com/forum/topic.asp?TOPIC_ID=11131&utm_source=chatgpt.com)
+
+The developer reports that GQ removed identifying markings from some chips, making alternative firmware adaptation more difficult.
+
+This is particularly relevant to your September 2026 manufacture date.
+
+There is a useful version-history clue. A GQ forum post from February 2026 identifies an older GMC-800 running firmware 1.18. Another owner reports the newer Re2.00 firmware in June 2026.  GQ Electronics+1
+
+I have not found reliable evidence that stock GMC-800 firmware versions 2.01 or 2.02 are the actual version identifiers for your particular hardware revision.
+
+I would distinguish these identifiers:
+
+- GMC-800: commercial model.
+- Re2.00: reported hardware/firmware identity of the new revision.
+- 2.01 or 2.02: possible version reading, but not yet verified.
+
+The best thing is to capture the complete firmware identification string, rather than just the number.
+
+3. GeigerLog compatibility for your stock unit
+
+This is the most important practical information.
+
+GeigerLog version | GMC-800 compatibility
+2.1 | Earlier GMC-800 hardware
+2.2pre07 | Earlier GMC-800 with Rad Pro 3.x
+2.2pre08 | New GMC-800Re2.00 hardware
+2.2pre08 | Appropriate starting point for your September 2026 unit
+
+The developer explicitly says to use pre08 or later for the new hardware.  SourceForge+1
+
+Official download:
+
+GeigerLog development releases (https://sourceforge.net/p/geigerlog/discussion/devel2/thread/45f3846467/?utm_source=chatgpt.com)
+
+You should use stock GQ firmware with GeigerLog 2.2pre08 or later.
+
+You do not need Rad Pro.
+
+4. Best import options for your stock GMC-800
+
+I would prioritize these:
+
+Option A — GeigerLog direct device support
+
+Use GeigerLog 2.2pre08 or later.
+
+Advantages:
+
+- Recognizes the revised GMC-800.
+- Reads device measurements.
+- Retrieves historical data.
+- Maintains GeigerLog's native database.
+- Avoids intermediate conversion utilities.
+
+This is the best baseline for testing your Python reader against actual device data.
+
+Option B — GQ GMC Data Viewer
+
+GQ's official Data Viewer explicitly supports:
+
+- Downloading GMC-800 history.
+- Saving history as .bin.
+- Exporting history as Excel-compatible .csv.
+- Real-time monitoring.
+
+Official downloads:
+
+GQ Electronics software downloads (https://www.gqelectronicsllc.com/forum/post.asp?FORUM_ID=14&TOPIC_ID=11131&method=TopicQuote&utm_source=chatgpt.com)
+
+The GMC-800 manual documents these capabilities on page 27.  GQ Electronics
+
+This is useful as a reference implementation for your Python reader.
+
+Option C — Your own raw SPIR reader
+
+This is what I would ultimately pursue.
+
+Preserve:
+
+text
+
+gmc800_spir_raw.bin
+gmc800_cfg_raw.bin
+
+
+Then compare your output against GQ's downloaded .bin file.
+
+The important question is whether both files contain identical underlying history bytes or whether GQ's utility adds its own file structure.
+
+That comparison will establish the actual interoperability contract.
+
+5. What about the 512-byte CFG and SPIR files?
+
+One correction to my earlier answers: I would not yet assume that the new Re2.00 hardware retains the old configuration-memory layout or history-flash addressing.
+
+For your hardware, these need independent verification:
+
+Question | What we know
+Is CFG independently readable? | Yes, the protocol exposes GETCFG.
+Is CFG 512 bytes on Re2.00? | Needs verification against its actual response.
+Is SPIR independent of CFG? | Yes.
+Does SPIR include CFG? | No evidence that it does.
+Is the history flash 2 MB? | The older GMC-800 specification says 2 MB; don't assume the new hardware is identical.
+Can GeigerLog import raw SPIR? | It has a GMC binary-history importer; exact Re2.00 dump compatibility remains to be established.
+Can GeigerLog independently import CFG? | No documented standalone CFG import feature established.
+
+6. My recommended interoperability test
+
+I would perform one controlled comparison:
+
+1. Use GQ Data Viewer to download history and save its .bin.
+2. Use your Python reader to acquire the same history through SPIR.
+3. Preserve both files without modification.
+4. Compare lengths, initial bytes, record boundaries and decoded timestamps.
+5. Try the GQ .bin in GeigerLog's GMC Binary History importer.
+6. Try your raw SPIR file in the same importer.
+
+That will tell us whether GeigerLog expects:
+
+- Raw flash bytes.
+- A particular SPIR response representation.
+- A GQ downloader-generated binary container.
+
+It avoids guessing.
+
+7. The information I'd like to establish about your unit
+
+The single most useful item is the complete firmware identification returned by:
+
+text
+
+GETVER
+
+
+If your Python reader already implements GETVER, use that rather than relying on the display.
+
+Also useful:
+
+- Exact CFG response length.
+- SPIR maximum readable address.
+- Actual SPIR file length produced by your reader.
+
+My recommendation: Keep the factory firmware, use GeigerLog 2.2pre08+, and develop interoperability around the original binary data. Rad Pro is interesting, but it introduces an unnecessary firmware variable, particularly with the newer Re2.00 hardware.
+
+The goal should be to make your Python reader's two original binary outputs usable without any GQ downloader or conversion utility.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+The following is a standalone Python reader designed around GeigerLog's GMC history conventions. Its target is a raw SPIR binary dump, producing timestamped, one-second samples suitable for Pandas, NumPy, CSV export and further analysis.
+
+One important technical qualification: GeigerLog's documented history format is a tagged record stream, not a fixed-width array of one-byte or two-byte counts. It contains timestamp records, location records and measurement records. The parser must preserve that distinction.  GQ Electronics+1
+
+The upstream developer's reference implementation is geiger_SPIRparseTest.py; the newer GeigerLog GMC source also documents the SPIR interface and its device-specific reading behavior.  SourceForge+1
+
+Python reader: GeigerLog parsed history → Pandas
+
+This version consumes GeigerLog's Show History Data with Parse Comments output. It extracts the one-second CPS records, retains their original timestamps, and calculates elapsed seconds from the first sample.
+
+Install:
+
+bash
+
+pip install pandas
+
+
+GMC-800 history to Pandas
+
+python
+
+#!/usr/bin/env python3
+
+"""
+GMC-800 / GeigerLog history reader
+
+Input:
+    GeigerLog "Show History Data with Parse Comments" output
+
+Output:
+    Timestamped one-second CPS samples
+    Pandas DataFrame
+    CSV file
+
+Usage:
+    python gmc_history.py history.log
+
+"""
+
+import sys
+import re
+import csv
+import io
+from pathlib import Path
+
+import pandas as pd
+
+
+def read_gmc_history(filename):
+
+    rows = []
+    history_mode = None
+
+    with open(filename, "r", encoding="utf-8-sig") as f:
+
+        for line in f:
+
+            line = line.strip()
+
+            if not line or line.startswith("#"):
+                continue
+
+            # GeigerLog history output is comma-separated.
+            try:
+                fields = next(csv.reader([line], skipinitialspace=True))
+            except Exception:
+                continue
+
+            if len(fields) < 3:
+                continue
+
+            # First field is history byte index.
+            try:
+                index = int(fields[0].strip())
+            except ValueError:
+                continue
+
+            timestamp = fields[1].strip()
+
+            # Identify history mode from timestamp/header records.
+            if "Date&Time Stamp" in ",".join(fields):
+                match = re.search(
+                    r"Type:'([^']+)'",
+                    ",".join(fields)
+                )
+
+                if match:
+                    history_mode = match.group(1)
+
+                continue
+
+            # Only process one-second CPS recordings.
+            if history_mode and "CPS, save every second" not in history_mode:
+                continue
+
+            try:
+                dt = pd.to_datetime(
+                    timestamp,
+                    format="%Y-%m-%d %H:%M:%S"
+                )
+            except (ValueError, TypeError):
+                continue
+
+            # GeigerLog columns:
+            # Index, DateTime, CPM, CPS, CPM1st, CPS1st,
+            # CPM2nd, CPS2nd, ParseInfo
+
+            def number(position):
+                try:
+                    value = fields[position].strip()
+                    return float(value) if value else None
+                except (IndexError, ValueError):
+                    return None
+
+            cpm = number(2)
+            cps = number(3)
+
+            parse_info = fields[-1].strip() if len(fields) > 4 else ""
+
+            rows.append({
+                "timestamp": dt,
+                "index": index,
+                "CPM": cpm,
+                "CPS": cps,
+                "parse_info": parse_info
+            })
+
+    if not rows:
+        raise ValueError(
+            "No compatible one-second history records found. "
+            "Check the GeigerLog parse-comment export."
+        )
+
+    df = pd.DataFrame(rows)
+
+    df = df.sort_values("timestamp").reset_index(drop=True)
+
+    # Elapsed seconds relative to first sample.
+    df["seconds"] = (
+        df["timestamp"] - df["timestamp"].iloc[0]
+    ).dt.total_seconds()
+
+    # Timestamp becomes the primary index.
+    df = df.set_index("timestamp")
+
+    return df
+
+
+if __name__ == "__main__":
+
+    if len(sys.argv) < 2:
+        print("Usage: python gmc_history.py history.log")
+        sys.exit(1)
+
+    source = Path(sys.argv[1])
+
+    df = read_gmc_history(source)
+
+    output = source.with_name(source.stem + "_1sec.csv")
+
+    df.to_csv(output)
+
+    print("\nGMC-800 history loaded")
+    print("----------------------")
+    print("Samples:", len(df))
+    print("Start:", df.index.min())
+    print("End:", df.index.max())
+    print("Duration:", df["seconds"].max(), "seconds")
+    print("\nFirst samples:")
+    print(df.head(10))
+    print("\nSaved:", output)
+
+
+Important distinction about raw SPIR files
+
+This is a Pandas conversion of GeigerLog's parsed history output, not yet a raw .bin SPIR decoder.
+
+I don't want to give you invented binary record offsets and call them GMC-800-compatible.
+
+The upstream references for implementing the raw decoder are:
+
+- GeigerLog SPIR parsing example (https://sourceforge.net/projects/geigerlog/files/old%20files/geiger_SPIRparseTest.py/download?utm_source=chatgpt.com)
+- GeigerLog GMC driver source (https://raw.githubusercontent.com/ckuethe/geigerlog/master/gdev_gmc.py?utm_source=chatgpt.com)
+- GeigerLog history parser example and record interpretation (https://www.gqelectronicsllc.com/forum/post.asp?FORUM_ID=14&TOPIC_ID=9557&method=Reply&utm_source=chatgpt.com)
+- GMC communication protocol documentation (https://sourceforge.net/projects/gqgmc/files/gqgmc/?utm_source=chatgpt.com)
+
+One especially important detail: GeigerLog identifies history mode 1 as CPS, save every second. Other history modes have different record structures.  GitHub+1
+
+For the next step, provide a small untouched sample of your GMC-800 SPIR binary dump (ideally 4–16 KB). I can then build the actual raw-byte-to-Pandas decoder, rather than requiring GeigerLog to parse the file first.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Understood. You have the actual raw .bin SPIR dump and .bin CFG dump from your Python dumper. You want one standalone script that decodes SPIR directly into timestamped, one-second samples. No GeigerLog intermediate export.
+
+I don't want to fabricate the GMC-800 2.0x record layout. The upstream reference parser is available here: GeigerLog geiger_SPIRparseTest.py (https://sourceforge.net/projects/geigerlog/files/old%20files/geiger_SPIRparseTest.py/download?utm_source=chatgpt.com). Its documented output includes the byte-level decoder and timestamp reconstruction. The protocol documentation is in GQ GMC Communication ICD (https://sourceforge.net/projects/gqgmc/files/gqgmc/?utm_source=chatgpt.com).
+
+The following is a complete decoder framework, but the record-decoding rules are deliberately not guessed:
+
+python
+
+#!/usr/bin/env python3
+"""
+GMC-800 raw SPIR binary -> timestamped Pandas samples.
+
+Usage:
+    python gmc800_spir.py gmc800.spir.bin
+
+Optional CFG:
+    python gmc800_spir.py gmc800.spir.bin gmc800.cfg.bin
+
+Output:
+    gmc800_samples.csv
+"""
+
+import sys
+from pathlib import Path
+from datetime import datetime, timedelta
+
+import pandas as pd
+
+
+def read_spir(filename):
+    """Read untouched SPIR flash bytes."""
+    data = Path(filename).read_bytes()
+
+    if not data:
+        raise ValueError("Empty SPIR file")
+
+    print(f"SPIR size: {len(data):,} bytes")
+    print(f"First bytes: {data[:32].hex(' ')}")
+
+    return data
+
+
+def inspect_cfg(filename):
+    """Inspect, but do not modify, the CFG image."""
+    data = Path(filename).read_bytes()
+
+    print(f"CFG size: {len(data):,} bytes")
+
+    if len(data) != 512:
+        print("WARNING: CFG is not 512 bytes")
+
+    return data
+
+
+def decode_spir(data):
+    """
+    GMC-800 history decoder.
+
+    IMPORTANT:
+    Implement the actual GMC-800 2.0x record layout here.
+    Do not assume fixed-width records: history contains
+    timestamp/type information and variable record forms.
+
+    The older GeigerLog parser is the reference for the
+    historical record reconstruction algorithm.
+    """
+
+    raise NotImplementedError(
+        "Exact GMC-800 2.0x binary record layout must be verified."
+    )
+
+
+def main():
+
+    if len(sys.argv) < 2:
+        print(
+            "Usage: python gmc800_spir.py "
+            "history.bin [configuration.bin]"
+        )
+        return
+
+    spir_file = sys.argv[1]
+
+    data = read_spir(spir_file)
+
+    if len(sys.argv) >= 3:
+        inspect_cfg(sys.argv[2])
+
+    samples = decode_spir(data)
+
+    df = pd.DataFrame(samples)
+
+    df["timestamp"] = pd.to_datetime(df["timestamp"])
+    df = df.sort_values("timestamp")
+    df["elapsed_seconds"] = (
+        df["timestamp"] - df["timestamp"].iloc[0]
+    ).dt.total_seconds()
+
+    df = df.set_index("timestamp")
+
+    output = Path(spir_file).with_name(
+        Path(spir_file).stem + "_samples.csv"
+    )
+
+    df.to_csv(output)
+
+    print(df.head())
+    print(f"\nSamples: {len(df)}")
+    print(f"Output: {output}")
+
+
+if __name__ == "__main__":
+    main()
+
+
+One thing needed to finish the actual decoder
+
+Please attach your raw SPIR .bin file, preferably the first 16–64 KB, and the 512-byte CFG file.
+
+I can then replace the placeholder with the actual byte-level parser, including:
+
+- Timestamp reconstruction.
+- One-second CPS samples.
+- CPM where available.
+- Flash wraparound handling.
+- Empty 0xFF region handling.
+- Correct record termination.
+- Pandas DataFrame output.
+
+I want to give you a working raw-binary decoder, not another script that merely looks complete but silently misinterprets your measurements.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+You're right. The target is GMC-800Re2.00, stock GQ firmware, 2.0x generation, not the older GMC-800 parser.
+
+I checked the upstream references. GeigerLog's developer explicitly introduced Re2.00 support in 2.2pre08 on July 4, 2026. The new hardware is incompatible with older GeigerLog and Rad Pro implementations.  SourceForge+1
+
+The relevant upstream code is:
+
+- GeigerLog GMC driver — gdev_gmc.py (https://github.com/ckuethe/geigerlog/blob/master/gdev_gmc.py?utm_source=chatgpt.com)
+- GeigerLog 2.2pre08 release (https://sourceforge.net/p/geigerlog/discussion/devel2/thread/45f3846467/?utm_source=chatgpt.com)
+
+I need to correct one thing: the publicly visible GitHub master source is not sufficient evidence that its history parser contains the Re2.00 changes. The official pre08 release is the reference implementation.
+
+I don't want to give you another invented decoder. I can provide the complete Re2.00-compatible Python reader once the actual pre08 SPIR parsing implementation is available for inspection.
+
+The reader's intended interface is:
+
+bash
+
+python gmc800_reader.py gmc800.spir.bin gmc800.cfg.bin
+
+
+Output columns:
+
+text
+
+timestamp,elapsed_seconds,CPS,CPM
+2026-09-01 12:00:00,0,1,60
+2026-09-01 12:00:01,1,0,0
+2026-09-01 12:00:02,2,2,120
+
+
+Those rows are illustrative, not decoded measurements.
+
+It should preserve actual timestamps, distinguish missing samples from zero counts, and avoid treating CPM as an independent measurement when it is derived from CPS.
+
+The one thing that would settle this: upload the official geigerlog-v2.2pre08.zip or just its gdev_gmc.py file. I can then build the actual single-file raw SPIR → Pandas decoder against the correct Re2.00 implementation, without requiring your dump to go through GQ's downloader.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Yes. You're correct. The official GeigerLog 2.2pre08 ZIP is downloadable from SourceForge, and we should use its own parser rather than the obsolete 2017 geiger_SPIRparseTest.py.
+
+I checked the upstream references. Here is the important distinction:
+
+- The old geiger_SPIRparseTest.py is explicitly listed in SourceForge's old files directory and dates to February 2017. It is not the Re2.00 parser.  SourceForge
+- GeigerLog 2.2pre08 is the release specifically adapted for GMC-800Re2.00.  SourceForge+1
+
+Correct upstream files
+
+- GeigerLog 2.2pre08 release and ZIP attachment (https://sourceforge.net/p/geigerlog/discussion/devel2/thread/45f3846467/?utm_source=chatgpt.com)
+- Current GMC driver source mirror (https://github.com/ckuethe/geigerlog/blob/master/gdev_gmc.py?utm_source=chatgpt.com)
+
+I found the actual pre08 attachment:
+
+GeigerLog 2.2pre08 ZIP (official SourceForge attachment) (https://sourceforge.net/p/geigerlog/discussion/devel2/thread/45f3846467/?utm_source=chatgpt.com)
+
+The attachment is on the release announcement, link 39.  SourceForge
+
+The relevant distinction in the code:
+
+- getGMC_SPIR() reads raw flash bytes using the SPIR command.
+- getGMC_HistWritePos() retrieves the history write position.
+- The history-mode definitions identify mode 1 as CPS, save every second.
+- The GMC configuration mapping identifies the history-save-mode byte at CFG offset 32.  GitHub+1
+
+The current public GitHub mirror is useful for locating those functions, but I cannot certify it as identical to pre08.
+
+What I should have done originally: use the pre08 ZIP as the source of truth, locate its history parser, and extract that parser into a standalone script. The 2017 geiger_SPIRparseTest.py is not the right utility for your hardware.
+
+I don't want to pass off an unverified parser as Re2.00-compatible.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Yes. The correct approach is to take GeigerLog 2.2pre08's GMC-800Re2.00 history parser unchanged and replace its serial-port acquisition with reading your existing SPIR binary file.
+
+The official pre08 archive is here:
+
+GeigerLog 2.2pre08 — official SourceForge ZIP (https://sourceforge.net/p/geigerlog/discussion/devel2/thread/45f3846467/?utm_source=chatgpt.com)
+
+The developer confirms this release specifically supports Re2.00 hardware.  SourceForge
+
+The adaptation should be:
+
+1. Read your existing .bin using Path.read_bytes().
+2. Pass the bytes into the pre08 history parser.
+3. Preserve its original timestamp and record-decoding logic.
+4. Extract the one-second CPS samples.
+5. Return a Pandas DataFrame with timestamp, elapsed_seconds, CPS, and any other decoded measurements.
+6. Export CSV.
+
+I attempted to access the official ZIP attachment, but SourceForge blocked the archive download through my browsing interface. I won't substitute the old 2017 parser or pretend the GitHub mirror is identical to pre08.
+
+Please attach geigerlog-v2.2pre08.zip here. I can then produce the requested single-file Python reader, using its actual Re2.00 parsing code, with your existing SPIR binary as input. No device, downloader, or intermediate export required.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Where is that parser in here or is it elsewhere?
+t@tpc:/tmp/c/geigerlog/208pre/geigerlog-v2.2pre08$ find `pwd` -type f -iname "*py" -ls
+    60794     16 -rw-r--r--   1 t        t           13202 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gweb_radworld.py
+    60793     48 -rw-r--r--   1 t        t           47823 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gweb_monserv.py
+    60767     48 -rwxrwxr-x   1 t        t           45678 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/Simulserver.py
+    60766     16 -rwxr-xr-x   1 t        t           14181 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/Simul_WiFiClient.py
+    60765     16 -rwxr-xr-x   1 t        t           14317 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/Simul_RadProCounter.py
+    60764     24 -rwxr-xr-x   1 t        t           22291 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/Simul_IoTClient.py
+    60763     52 -rwxr-xr-x   1 t        t           49735 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/Simul_GammaScoutcounter.py
+    60762     60 -rwxr-xr-x   1 t        t           60672 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/Simul_GMCcounter.py
+    60761     20 -rwxr-xr-x   1 t        t           18742 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/Simul_GEMF.py
+    60760     48 -rwxrwxr-x   1 t        t           45631 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/Serialserver.py
+    60759     56 -rwxrwxr-x   1 t        t           53940 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/Pulseserver.py
+    60758     68 -rwxrwxr-x   1 t        t           66006 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/GMCserver.py
+    60757     28 -rwxr-xr-x   1 t        t           26397 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/GLsermon.py
+    60755     32 -rwxr-xr-x   1 t        t           30169 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/GLrelay.py
+    60754      4 -rw-r--r--   1 t        t            3009 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/GLranger.py
+    60753     12 -rwxr-xr-x   1 t        t           12178 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/GLmerger.py
+    60752      4 -rwxr-xr-x   1 t        t            3379 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/GLgpxToCSV.py
+    60751      8 -rwxr-xr-x   1 t        t            7836 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/GLestimate.py
+    60750      8 -rwxr-xr-x   1 t        t            5572 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/GLaudiocheck.py
+    60749     44 -rwxr-xr-x   1 t        t           42899 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gtools/DMM_OWON.py
+    60746    208 -rw-r--r--   1 t        t          211466 Jul  4 11:30 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gsup_utils.py
+    60745     64 -rw-r--r--   1 t        t           65208 Jun 30 11:17 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gsup_tools.py
+    60744     16 -rw-r--r--   1 t        t           13575 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gsup_telegram.py
+    60743     60 -rw-r--r--   1 t        t           59776 Jun  2  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gsup_sql.py
+    60742     16 -rw-rw-r--   1 t        t           14709 May 17  2025 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gsup_spectro_cnf.py
+    60741    220 -rw-r--r--   1 t        t          224906 Jul  1 10:33 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gsup_spectro.py
+    60740     52 -rw-r--r--   1 t        t           52935 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gsup_plot.py
+    60739     32 -rw-r--r--   1 t        t           32507 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gsup_gauge.py
+    60738    128 -rw-r--r--   1 t        t          129910 Jul  1 10:41 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gsup_config.py
+    60737     20 -rw-r--r--   1 t        t           17993 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gstat_synth.py
+    60736     36 -rw-r--r--   1 t        t           34221 May 25  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gstat_poisson.py
+    60735     16 -rw-r--r--   1 t        t           16132 Feb 18  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gstat_fft.py
+    60734     20 -rw-r--r--   1 t        t           18187 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gstat_convfft.py
+    60733     36 -rw-r--r--   1 t        t           32887 Jun 30 11:29 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gsetup.py
+    60693      4 -rwxr-xr-x   1 t        t            1302 Dec 29  2024 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/graspi/testing/sensirion.py
+    60692      4 -rwxr-xr-x   1 t        t             193 Dec 29  2024 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/graspi/testing/minitest.py
+    60690     40 -rw-r--r--   1 t        t           37336 Mar 29  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/graspi/rwifis.py
+    60689     28 -rw-r--r--   1 t        t           27119 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/graspi/rutils.py
+    60688     12 -rw-r--r--   1 t        t            9960 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/graspi/rmqttc.py
+    60687     12 -rw-r--r--   1 t        t           11567 Mar 29  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/graspi/rmain.py
+    60686     16 -rw-r--r--   1 t        t           15812 Mar 29  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/graspi/rglobs.py
+    60685     12 -rw-r--r--   1 t        t            8211 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/graspi/rdev_pulse.py
+    60684     84 -rw-r--r--   1 t        t           82437 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/graspi/rdev_i2c.py
+    60683     12 -rw-r--r--   1 t        t           11643 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/graspi/rdev_gmc.py
+    60682     12 -rw-r--r--   1 t        t            9877 Mar 29  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/graspi/rconfig.py
+    60681      4 -rwxr-xr-x   1 t        t            3326 Oct 14  2025 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/graspi/raspiserver.py
+    60661     44 -rw-r--r--   1 t        t           44916 Jul  1 10:48 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gmain.py
+    60660    108 -rw-r--r--   1 t        t          107942 Jul  2 11:31 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gglobs.py
+    60659    372 -rw-r--r--   1 t        t          379357 Jul  4 10:47 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/ggeiger.py
+    60658     20 -rw-r--r--   1 t        t           20373 Jun 28  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/geigerlog.py
+    60657     80 -rw-r--r--   1 t        t           80877 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_wifiserver.py
+    60656     20 -rw-r--r--   1 t        t           18019 Jun 21  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_wificlient.py
+    60655     28 -rw-r--r--   1 t        t           25126 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_serialpulse.py
+    60654     20 -rw-r--r--   1 t        t           16903 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_raspipulse.py
+    60653     24 -rw-r--r--   1 t        t           23673 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_raspii2c.py
+    60652     88 -rw-r--r--   1 t        t           89085 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_radpro.py
+    60651     16 -rw-r--r--   1 t        t           16047 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_radmon.py
+    60650     24 -rw-r--r--   1 t        t           23548 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_minimon.py
+    60649      8 -rw-r--r--   1 t        t            6913 Jun 21  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_manu.py
+    60648     12 -rw-r--r--   1 t        t           10183 Dec 29  2024 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_labjack_ei1050.py
+    60647     28 -rw-r--r--   1 t        t           26188 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_labjack.py
+    60646     40 -rw-r--r--   1 t        t           39032 May 31  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_iot.py
+    60645     24 -rw-r--r--   1 t        t           22030 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Sensor_TSL2591.py
+    60644     20 -rw-r--r--   1 t        t           19218 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Sensor_SCD41.py
+    60643     24 -rw-r--r--   1 t        t           22682 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Sensor_SCD30.py
+    60642      8 -rw-rw-r--   1 t        t            7350 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Sensor_LTR390.py
+    60641     12 -rw-r--r--   1 t        t            9307 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Sensor_LM75.py
+    60640     20 -rw-rw-r--   1 t        t           19763 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Sensor_INA228.py
+    60639     16 -rw-r--r--   1 t        t           14257 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Sensor_GDK101.py
+    60638      8 -rw-r--r--   1 t        t            5790 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Sensor_BMM150.py
+    60637     24 -rw-r--r--   1 t        t           23346 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Sensor_BME280.py
+    60636      8 -rw-r--r--   1 t        t            5710 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Sensor_BH1750.py
+    60635     28 -rw-r--r--   1 t        t           27719 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Dngl_ISS.py
+    60634     28 -rw-r--r--   1 t        t           27634 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Dngl_IOW.py
+    60633     16 -rw-r--r--   1 t        t           12742 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Dngl_FTD.py
+    60632     20 -rw-r--r--   1 t        t           19944 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c_Dngl_ELV.py
+    60631     24 -rw-r--r--   1 t        t           20873 Mar 21  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_i2c.py
+    60630     28 -rw-r--r--   1 t        t           27693 Jun 21  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_gmc_hist.py
+    60629    220 -rw-r--r--   1 t        t          222869 Jul  4 10:51 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_gmc.py
+    60628    124 -rw-r--r--   1 t        t          125954 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_gemf.py
+    60627     80 -rw-r--r--   1 t        t           79853 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_gammascout.py
+    60626     12 -rw-rw-r--   1 t        t            9462 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_fritzbox.py
+    60625      4 -rw-r--r--   1 t        t            3955 Jun 21  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_formula.py
+    60624     40 -rw-r--r--   1 t        t           38077 Jan 22  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_audio.py
+    60623     48 -rw-r--r--   1 t        t           47728 Jul  4 10:00 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_ambiomon.py
+    60622     40 -rw-r--r--   1 t        t           38581 May 15  2026 /tmp/c/geigerlog/208pre/geigerlog-v2.2pre08/geigerlog/gdev_DMM.py
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Found it! The parser is in two files in your pre08 installation:
+
+Primary parser
+
+geigerlog/gdev_gmc_hist.py — 27,693 bytes.
+
+This is the first file I'd inspect. It is specifically separated from the GMC device driver and contains the historical-data parsing functionality.
+
+Supporting device implementation
+
+geigerlog/gdev_gmc.py — 222,869 bytes.
+
+This contains:
+
+- GMC communication.
+- SPIR flash reading.
+- Configuration access.
+- Device and firmware identification.
+- History acquisition integration.
+
+What to search for
+
+From your installation directory:
+
+bash
+
+cd geigerlog
+
+grep -nEi 'SPIR|parse|history|hist|timestamp|CPS|save every second' \
+    gdev_gmc_hist.py gdev_gmc.py
+
+
+Then inspect the history parser:
+
+bash
+
+less gdev_gmc_hist.py
+
+
+And locate the acquisition-to-parser handoff:
+
+bash
+
+grep -nEi 'gdev_gmc_hist|parseHistory|parse.*hist|SPIR' gdev_gmc.py
+
+
+My recommendation
+
+For your standalone Python reader:
+
+1. Take gdev_gmc_hist.py as the decoding reference.
+2. Identify the function that accepts the raw history bytes.
+3. Reuse its record decoding and timestamp reconstruction.
+4. Replace the device acquisition calls with Path("gmc800.spir.bin").read_bytes().
+5. Export the decoded records to Pandas.
+
+You do not need another download or another GeigerLog version. You already have the relevant parser in your installation.
+
+If you paste gdev_gmc_hist.py here, I can turn its actual implementation into the standalone SPIR-binary-to-Pandas script you originally requested.
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+t@tpc:/tmp/c/geigerlog/208pre/geigerlog-v2.2pre08$ cat geigerlog/gdev_gmc_hist.py
+#! /usr/bin/env python
+# -*- coding: UTF-8 -*-
+
+"""
+gdev_gmc_hist.py - GeigerLog commands to read and parse the history data from Geiger
+counter device or from file and create database.
+"""
+
+###############################################################################
+#    This file is part of GeigerLog.
+#
+#    GeigerLog is free software: you can redistribute it and/or modify
+#    it under the terms of the GNU General Public License as published by
+#    the Free Software Foundation, either version 3 of the License, or
+#    (at your option) any later version.
+#
+#    GeigerLog is distributed in the hope that it will be useful,
+#    but WITHOUT ANY WARRANTY; without even the implied warranty of
+#    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+#    GNU General Public License for more details.
+#
+#    You should have received a copy of the GNU General Public License
+#    along with GeigerLog.  If not, see <http://www.gnu.org/licenses/>.
+###############################################################################
+
+# GMC Downloads:
+# GMC-300SRe 1.03       :   Bytes:    65,536 Rates: kBytes/sec:   6.6,  1.0x   Records=   58,112, Time Span=16.07 hour  -CPS, save every second
+# GMC-800Re1.18         :   Bytes: 2,097,152 Rates: kBytes/sec:   9.9,  1.5x   Records=1,961,452, Time Span=22.66 days  -CPS, save every second
+# Tasmota Geiger Counter:   Bytes:   246,648 Rates: kbytes/sec: 175.0, 26.5x   (in 1.410 sec  )
+# Tasmota Geiger Counter:   Bytes:   246,648 Rates: kbytes/sec: 175.0, 26.5x   (in 1.410 sec  )
+#                           Downloaded 2,184,788 Bytes in 11.550 sec  (189.2 kBytes/sec)
+
+__author__          = "ullix"
+__copyright__       = "Copyright 2016 - 2026"
+__credits__         = ["Phil Gillaspy"]
+__license__         = "GPL3"
+
+# credits:
+# device command coding taken from:
+# Phil Gillaspy, https://sourceforge.net/projects/gqgmc/
+# and document 'GQ-RFC1201.txt'
+# (GQ-RFC1201,GQ Geiger Counter Communication Protocol, Ver 1.40 Jan-2015)
+
+from gsup_utils   import *                  # all utilities
+
+import gsup_sql                             # database handling
+import gdev_gmc                             # getGMC_SPIR & getExtrabyte are used here
+
+
+def makeGMC_History(sourceHist):
+    """make the History by reading data either from file or from device,
+    parse them, sort them by date&time, and write into files"""
+
+    defname = gd(sys._getframe().f_code.co_name)
+
+    str_data_origin = u"Downloaded {} from device '{}'"
+
+    #
+    # get binary HIST data - either from file or from device
+    #
+    if   sourceHist == "CSV File":
+        return (0, "")
+
+    elif sourceHist == "Database":
+        return (0, "")
+
+    elif sourceHist == "Binary File":
+        hist    = readBinaryFile(g.binFilePath)                     # return complete file as bytes
+
+        if b"ERROR" in hist[:6]: # hist contains error message
+            error = -1
+            return (error, "ERROR: Cannot Make History: " + hist)
+
+        if hist[0:11] == b"DataOrigin:":
+            data_origin = hist[11:128].rstrip(b' ').decode('UTF-8', errors='replace')
+            data_originDB = (data_origin[11:30], data_origin[30+12:])
+            dprint("DataOrigin: len:{}: {}".format(len(data_origin), data_origin))
+            hist = hist[128:]
+
+        else:
+            data_origin = str_data_origin.format("<Date Unknown>", "<Device Unknown>")
+            data_originDB = ("<Date Unknown>", "<Device Unknown>")
+            dprint("No Data-Origin label found")
+            fprint("No Data-Origin label found")
+
+            # Test auf die Bin File Länge. Wenn mit GQ's DV eingelesen, dann sind 256 Bytes
+            # ((512 for > GMC500series) zuviel eingelesen!!
+            # Problem: wenn mit anderen Programmen eingelesen, irgendwelche Werte können
+            # resultieren, wenn die Programme bei vielen FFs abschalten.
+            lenhistold = len(hist)
+            #print("len(hist):", lenhistold)
+            if   len(hist) == 2**20 + 512:   hist = hist[0: 2**20]
+            elif len(hist) == 2**16 + 256:   hist = hist[0: 2**16]
+
+            msg = "Removed {} bytes from end of orginal binary file of {} bytes".format(lenhistold - len(hist), lenhistold)
+            dprint(defname, msg)
+            fprint(msg)
+
+    elif sourceHist == "Device":
+        data_origin   = str_data_origin.format(stime(), g.GMC_DeviceDetected)
+        data_originDB = (stime(), g.GMC_DeviceDetected)
+        fprint(f"Reading data from connected device: {g.GMC_DeviceDetected}")
+
+        hist    = b""
+        page    = g.GMC_SPIRpage            # 4096 or 2048, see: getGMC_DeviceProperties
+        FFpages = 0                         # number of successive pages having only FF
+
+        # Cleaning pipeline BEFORE reading history
+        dprint(defname, "Cleaning pipeline BEFORE reading history")
+        gdev_gmc.getGMC_ExtraByte()
+
+        start = time.time()
+        dprint(defname, f"Configured GMC memory: {g.GMC_memory} Bytes,   configured page size: {page} Bytes")
+        for i, address in enumerate(range(0, g.GMC_memory, page)): # prepare to read all memory
+            time.sleep(0.01)  # may be the problem reading spir after erase?
+
+            spirstart = time.time()
+            rec, error, errmessage = gdev_gmc.getGMC_SPIR(address, page)
+            spirdur   = 1000 * (time.time() - spirstart)
+            try:    spirbpsec = page / spirdur
+            except: spirbpsec = g.NAN
+            fprint(f"Reading page of size {page} @address:{address:9n}  took {spirdur:4.0f} ms  kBytes/sec:{spirbpsec:5.2f}")
+            QtUpdate()
+
+            if error in (0, 1):
+                hist += rec
+                if error == 1: fprint("Reading error:", "Recovery succeeded")
+
+                if rec.count(b'\xFF') == page:  FFpages += 1 # a single page full of only FF
+                else:                           FFpages  = 0
+
+                if not g.fullhist and FFpages * page >= 8192: # 8192 is 2 pages of 4096 byte each
+                    txt = f"Found {FFpages} successive pages of {page} B (total {FFpages * page} B), as 'FF' only - ending reading"
+                    dprint(defname, txt)
+                    fprint(txt)
+                    break
+
+            else: # error = -1
+                # non-recovered error occured
+                dprint(defname, "ERROR: ", errmessage, "; exiting from makeGMC_History")
+                return (error, "ERROR: Cannot Get History: " + errmessage)
+
+        stop      = time.time()
+        dtime     = (stop - start)
+        totalkByt = len(hist) / dtime / 1E3
+        totalMBit = totalkByt / 1E3 * 8
+        timing    = f"Total: Sec: {dtime:<4.1f}   Bytes: {len(hist):<8n}  Rates: {totalMBit:0.3f} MBits/s    kBytes/sec: {totalkByt:<5.2f} AVG"
+        dprint(defname, timing)
+        fprint(timing)
+        QtUpdate()
+
+        # Cleaning pipeline AFTER reading history
+        dprint(defname, "Cleaning pipeline AFTER reading history")
+        gdev_gmc.getGMC_ExtraByte()
+    ### end if   sourceHist== #################################################
+
+    showHistDetails(hist)
+
+    # parse HIST data
+    g.HistoryDataList      = []
+    g.HistoryParseList     = []
+    g.HistoryCommentList   = []
+
+
+    # Parsing binary data
+    msg = "Parsing binary data"
+    fprint(msg)
+    dprint(defname, msg)
+
+    parseGMC_HIST(hist)
+
+    dbhisClines    = [None] * 2
+    #                  ctype    jday modifier to use time unmodified, comment
+    dbhisClines[0] = ["HEADER", "0 hours", "File created from History Download Binary Data"]
+    dbhisClines[1] = ["ORIGIN", "0 hours", "{}".format(data_origin)]
+
+# write to database
+    gsup_sql.DB_insertBin           (g.hisConn, hist)
+    gsup_sql.DB_insertDevice        (g.hisConn, *data_originDB)
+    gsup_sql.DB_insertComments      (g.hisConn, dbhisClines)
+    gsup_sql.DB_insertComments      (g.hisConn, g.HistoryCommentList)
+    gsup_sql.DB_insertData          (g.hisConn, g.HistoryDataList)
+    gsup_sql.DB_insertParse         (g.hisConn, g.HistoryParseList)
+
+    # Database is created
+    msg = "Database has been created"
+    fprint(msg)
+    dprint(defname, msg)
+
+    return (0, "")
+
+
+def showHistDetails(hist=False):
+    """prints byte count info to the NotePad, either on a hist given in the call
+    parameter, or by reading the database"""
+
+    #print("showHistDetails: hist:", hist)
+    if hist == False:
+        if g.hisConn is None:
+            g.exgg.showStatusMessage("No data available")
+            return
+
+        fprint(header("Show History Binary Data Details"))
+        fprint("from: {}\n".format(g.hisDBPath))
+
+        hist    = gsup_sql.DB_readBinblob(g.hisConn)
+        if hist is None:
+            efprint("No binary data found in this database")
+            return
+
+    histlen     = len(hist)                  # Total length; could be any length e.g. when read from file
+    histFF      = hist.count(b'\xFF')        # total count of FF bytes
+    histAA      = hist.count(b'\xAA')        # total count of AA bytes
+
+    histRC      = hist.rstrip(b'\xFF')       # after right-clip FF (removal of all trailing 0xff)
+    histRClen   = len(histRC)                # total byte count
+    histRCFF    = histRC.count(b'\xFF')      # total count of FF in right-clipped data
+
+    fpformat = "{:40s} {} Bytes"
+    fprint(fpformat.format("Binary data total byte count:"              , histlen))
+    fprint(fpformat.format("Count of data bytes - w/o trailing 0xFF:"   , histRClen))
+
+    fprint(fpformat.format("Count of 0xAA bytes - @TimeTags:"           , histAA))
+
+    fprint(fpformat.format("Count of 0xFF bytes - Total:"               , histFF))
+    fprint(fpformat.format("Count of 0xFF bytes - Trailing:"            , histlen - histRClen))
+    fprint(fpformat.format("Count of 0xFF bytes - Within data:"         , histRCFF))
+
+
+def parseGMC_HIST(hist):
+    """Parse history hist"""
+
+    global histCPSCum, tubeSelected
+
+    defname = gd(sys._getframe().f_code.co_name)
+
+    i               = 0     # counter for starting point byte number
+    first           = 0     # byte index of first occurence of datetimetag
+    cpms            = 0     # counter for CPMs read, so time can be adjusted
+    cpxValid        = 1     # for CPM data = 1, for CPS data = 60 (all is recorded as CPM!)
+    tubeSelected    = 0     # the tube(s) selected for measurements: 00 = both, 1 = tube1, and 2 is tube2.
+
+    # search for first occurence of a DateTime tag
+    # must include re.DOTALL, otherwise a \x0a as in time 10h20:30 will
+    # be considered as newline characters and ignored!
+    DateTimeTag      = re.compile(b"\x55\xaa\x00......\x55\xaa[\x00\x01\x02\x03]", re.DOTALL)
+
+    DateTimeTagList  = DateTimeTag.finditer(hist)
+    for dtt in DateTimeTagList:
+        first = dtt.start()
+        break
+
+    i = first                       # the new start point for the parse
+    dprint(defname, "byte index of first DateTime tag: {}".format(first))
+
+    hist = hist + hist[:i]          # concat with the part missed due to overflow
+
+    hist = hist.rstrip(b'\xff')     # right-clip FF (removal of all trailing 0xff)
+    rec  = list(hist)               # convert string to list of int
+    lh   = len(rec)
+
+    histCPSCum          = [0] * 60  # cumulative values of CPS; initial set = all zero
+
+    CPSmode             = True      # history saving mode is CPS by default
+
+    # NOTE: ###################################################################
+    # After reading the DateTime tag the next real count is assumed to come at
+    # the time of the DateTime tag. That is why the cpms   += 1 command comes
+    # as last command for each condition
+    # may not be true; CPM save every minute seems to be off by ~30sec!
+
+    # if a timestamp cannot be read, GL crashes because "rectimestamp referenced before assignment".
+    # This is just to avoid it.
+    # same problem with the others following; all serve as dummy defaults
+    rectimestamp = 0        #1646564334=6.3.22  # number here has no impact on hist data
+    savetext     = "Dummy"
+    saveinterval = 1
+    cpxValid     = 1
+    CPSmode      = True
+    cpms         = 1
+
+#    while i < lh - 3:  # if tag is ASCII bytes there will be a call of the 3rd byte
+#                       # ???? what about 3 and 4 byte records???
+    while i < lh:       #  range is: 0, 1, 2, ..., lh - 1
+
+        r = rec[i]
+        if r == 0x55:
+            if rec[i+1] == 0xaa:
+                if rec[i+2] == 0:   # timestamp coming
+                    ### testing
+                    # clockisdead = True
+                    ###
+                    if not g.GMC_ClockIsDead:
+                        YY = rec[i+ 3]
+                        MM = rec[i+ 4]
+                        DD = rec[i+ 5]
+                        hh = rec[i+ 6]
+                        mm = rec[i+ 7]
+                        ss = rec[i+ 8]
+                        #    rec[i+ 9] = 0x55 end marker bytes; always fixed
+                        #    rec[i+10] = 0xAA (actually unnecessary since length is fixed too)
+                        rectime = "20{:02d}-{:02d}-{:02d} {:02d}:{:02d}:{:02d}".format( YY, MM, DD, hh, mm, ss)
+                        rectimestamp = datestr2num(rectime)
+
+                        dd = rec[i+11]   # saving tag
+                        if   dd == 0:
+                            savetext      = "history saving off"
+                            saveinterval = 0
+                            cpxValid     = 1
+                            CPSmode      = True         # though there won't be any data
+                            cpms         = 0
+
+                        elif dd == 1:
+                            savetext     = "CPS, save every second"
+                            saveinterval = 1
+                            cpxValid     = 1
+                            CPSmode      = True
+                            cpms         = 1
+
+                        elif dd == 2:
+                            # it looks like there is a ~30sec delay before the new
+                            # timing loop sets in. NOT taken into account!
+                            savetext     = "CPM, save every minute"
+                            saveinterval = 60
+                            cpxValid     = 1
+                            CPSmode      = False
+                            cpms         = 0
+
+                        elif dd == 3:
+                            # after changing to hourly saving the next value is saved an hour later
+                            # so cpms must be set to plus 1!
+                            savetext     = "CPM, save every hour as hourly average"
+                            saveinterval = 3600
+                            cpxValid     = 1
+                            CPSmode      = False
+                            cpms         = 1
+
+                        elif dd == 4:
+                            # save only if exceeding threshold
+                            savetext     = "CPS, save every second if exceeding threshold"
+                            saveinterval = 1
+                            cpxValid     = 1
+                            CPSmode      = True
+                            cpms         = 1
+
+                        elif dd == 5:
+                            # save only if exceeding threshold
+                            savetext     = "CPM, save every minute if exceeding threshold"
+                            saveinterval = 60
+                            cpxValid     = 1
+                            CPSmode      = False
+                            cpms         = 0
+
+                        else:
+                            # ooops. you were not supposed to be here
+                            savetext     = "ERROR: FALSE READING OF HISTORY SAVE-INTERVALL = {:3d} (allowed is: 0,1,2,3,4,5)".format(dd)
+                            dprint(defname, savetext)
+                            saveinterval = 0        # do NOT advance the time
+                            cpxValid     = -1       # make all counts negative to mark illegitimate data
+                            CPSmode      = True     # just to define the mode
+                            cpms         = 0
+
+                        rs     = "#{:5d}, {:19s}, DateTime Stamp; Type:'{:}', Interval:{:} sec".format(i, rectime, savetext, saveinterval)
+                        dbtype = "DateTime Stamp; Type:'{:}', Interval:{:} sec".format(savetext, saveinterval)
+                        parseCommentAdder(i, rectime, dbtype)
+
+                    i   += 12
+
+                elif rec[i+2] == 1: #double data byte coming
+                    # user https://sourceforge.net/u/ckuethe/profile/send_message at sourceforge
+                    # observed a bug and suggested these changes. He never answered my questions
+                    # on what actually happened, like were all subsequent readings wrong?
+                    # was it a reading error or a firmware error?
+                    #~try:
+                        #~msb = rec[i+3]
+                        #~lsb = rec[i+4]
+                    #~except IndexError:
+                        #~pass
+
+                    msb     = rec[i+3]
+                    lsb     = rec[i+4]
+                    cpx     = msb * 256 + lsb
+                    if CPSmode: cpx = cpx & 0x3fff # count rate limit CPS = 14bit!
+                    cpx     = cpx * cpxValid
+
+                    parsecomment = "---double data bytes---"
+                    parseValueAdder(i, cpx, CPSmode, rectimestamp, cpms, saveinterval, parsecomment, savetext)
+
+                    i      += 5
+                    cpms   += 1
+
+                elif rec[i+2] == 5: # tube selection: 55 AA 05 followed with tube ID, and 00 = both, 1 = tube1, and 2 is tube2
+                    tubeSelected = rec[i+3]
+
+                    rs     = "#{:5d}, {:19s}, Tube Selected is:{:}  [0=both, 1=tube1, 2=tube2]".format(i, rectime, tubeSelected)
+                    dbtype = "Tube Selected is:{:}  [0=both, 1=tube1, 2=tube2]".format(tubeSelected)
+                    parseCommentAdder(i, rectime, dbtype)
+
+                    i      += 4
+                    cpms   = 0
+
+                    #print("rs:", rs)
+
+
+                # the following is the consequence of the highly unprofessionall
+                # mess created by GQ by redefining the definition of the meaning
+                # of the coding:  in some firmware (likely 1.18 and 1.21 for
+                # 500+ counters) different association.
+                # Claimed to be changed "soon", yet leaves a permanent problem
+                #
+                # http://www.gqelectronicsllc.com/forum/topic.asp?TOPIC_ID=5331   Reply #50, 21.8.2016
+                # Quote:
+                #   Sorry, the fix is not out yet. The current official firmware still has
+                #   55 AA 00: timestamp
+                #   55 AA 01: double data byte
+                #   55 AA 02: triple data byte          # but see below for workaround to GQmess!
+                #   55 AA 03: quadruple data byte       # but see below for workaround to GQmess!
+                #   55 AA 04: Note/Location text        # but see below for workaround to GQmess!
+                #   55 AA 05: tube selection
+                #   55 AA xx: anything else not used
+                #   for 500 and 600+
+                # End Quote
+
+                elif rec[i+2] >= 6: # should NEVER be found as it is not used (currently)!
+                    cpxValid = -1
+                    cpx      = rec[i+3] * cpxValid
+
+                    parsecomment = "---invalid qualifier for 0x55 0xAA sequence: '0x{:02X}' ---".format(rec[i+2])
+                    parseValueAdder(i, cpx, CPSmode, rectimestamp, cpms, saveinterval, parsecomment, savetext)
+
+                    i      += 1
+                    cpms   += 1
+
+                else:
+                    # workaround for the mess created by GQ
+                    # g.GMC_locationBug: default: "GMC-500+Re 1.18", "GMC-500+Re 1.21"
+                    if g.GMC_DeviceDetected in g.GMC_locationBug:
+                        histMess = {"ASCII" : 4,
+                                    "Triple": 2,
+                                    "Quad"  : 3,
+                                   }
+                    else: # 300 series and else
+                        histMess = {"ASCII" : 2,
+                                    "Triple": 3,
+                                    "Quad"  : 4,
+                                   }
+
+                    if  rec[i+2] == histMess["ASCII"]: #ascii bytes coming
+                        cpmtime = dt.datetime.fromtimestamp(rectimestamp + cpms * saveinterval).strftime('%Y-%m-%d %H:%M:%S')
+                        count   = rec[i+3]
+                        #print("i:", i, "count:", count)
+
+                        if (i + 3 + count) <= lh:
+                            asc     = ""
+                            for c in range(0, count):
+                                asc += chr(rec[i + 4 + c])
+                            rs      = "#{:5d}, {:19s}, Note/Location: '{}' ({:d} Bytes) ".format(i, cpmtime, asc, count)
+                            dbtype  = "Note/Location: '{}' ({:d} Bytes) ".format(asc, count)
+                        else:
+                            rs      = "#{:5d} ,{:19s}, Note/Location: '{}' (expected {:d} Bytes, got only {}) ".format(i, cpmtime, "ERROR: not enough data in History", count, lh - i - 3)
+                            dbtype  = "Note/Location: '{}' (expected {:d} Bytes, got only {}) ".format("ERROR: not enough data in History", count, lh - i - 3)
+                        parseCommentAdder(i, cpmtime, dbtype)
+
+                        i      += count + 4
+
+                    elif rec[i+2] == histMess["Triple"]: #triple data byte coming
+                        msb     = rec[i+3]
+                        isb     = rec[i+4]
+                        lsb     = rec[i+5]
+                        cpx     = (msb * 256 + isb) * 256 + lsb
+                        cpx     = cpx * cpxValid
+
+                        parsecomment = "---triple data bytes---"
+                        parseValueAdder(i, cpx, CPSmode, rectimestamp, cpms, saveinterval, parsecomment, savetext)
+
+                        i      += 6
+                        cpms   += 1
+
+                    elif rec[i+2] == histMess["Quad"]: #quadruple data byte coming
+                        msb     = rec[i+3]
+                        isb     = rec[i+4]
+                        isb0    = rec[i+5]
+                        lsb     = rec[i+6]
+                        cpx     = ((msb * 256 + isb) * 256 + isb0) * 256 + lsb
+                        cpx     = cpx * cpxValid
+
+                        parsecomment = "---quadruple data bytes---"
+                        parseValueAdder(i, cpx, CPSmode, rectimestamp, cpms, saveinterval, parsecomment, savetext)
+
+                        i      += 7
+                        cpms   += 1
+
+            else: #0x55 is genuine cpm, no tag code
+                cpx     = r * cpxValid
+
+                parsecomment = "---0x55 is genuine, no tag code---"
+                parseValueAdder(i, cpx, CPSmode, rectimestamp, cpms, saveinterval, parsecomment, savetext)
+
+                i      += 1
+                cpms   += 1
+
+        elif r == 0xff: # real count or 'empty' value?
+            if g.keepFF:
+                cpx     = r * cpxValid
+
+                parsecomment = "---real count or 'empty' value?---"
+                parseValueAdder(i, cpx, CPSmode, rectimestamp, cpms, saveinterval, parsecomment, savetext)
+                cpms   += 1
+            i += 1
+
+        else:
+            cpx     = r * cpxValid
+
+            parsecomment = "---single digit---"
+            parseValueAdder(i, cpx, CPSmode, rectimestamp, cpms, saveinterval, parsecomment, savetext)
+            i      += 1
+            cpms   += 1
+
+
+# code for julianday w/o localtime
+def parseValueAdder(i, cpx, CPSmode, rectimestamp, cpms, saveinterval, parsecomment, savetext):
+    """Add the parse results to the *.his list and commented *.his.parse list"""
+
+    global histCPSCum, tubeSelected
+
+    cpxValid = 1
+    cpmtime  = dt.datetime.fromtimestamp(rectimestamp + cpms * saveinterval).strftime('%Y-%m-%d %H:%M:%S')
+
+    if CPSmode: # measurement is CPS
+        histCPSCum.append(cpx)          # add new data as 61st element (= #60)
+        histCPSCum  = histCPSCum[1:]    # ignore element #0, get only 1...60
+        cpm         = sum(histCPSCum)
+
+    else: # CPM mode
+        histCPSCum  = [0] * 60
+
+    # create the data for the database
+    # Index, DateTime, CPM, CPS, CPM1st, CPS1st, CPM2nd, CPS2nd,  Temp, Press, Humid, RMCPM
+    datalist     = [None] * (g.datacolsDefault + 1) # (13 + 1) x None; DateTime plus 12 vars => 13, plus index => 14
+    datalist[0]  = i
+    datalist[1]  = cpmtime
+
+    if   tubeSelected == 0: pointer = 2
+    elif tubeSelected == 1: pointer = 4
+    elif tubeSelected == 2: pointer = 6
+    else:
+        efprint("ERROR: detected tubeSelected={}, but only 0,1,2 is permitted".format(tubeSelected))
+        pointer  = 2
+        cpxValid = -1
+
+    if CPSmode: # CPS mode
+        datalist[pointer]       = int(cpm) * cpxValid
+        datalist[pointer + 1]   = cpx * cpxValid
+    else:        # CPM mode
+        datalist[pointer]       = cpx * cpxValid
+
+    g.HistoryDataList.append (datalist)
+    g.HistoryParseList.append([i, parsecomment + savetext])
+
+
+
+# code for julianday with localtime
+# def xxxparseValueAdder(i, cpx, CPSmode, rectimestamp, cpms, saveinterval, parsecomment, savetext):
+#     """Add the parse results to the *.his list and commented *.his.parse list"""
+
+#     global histCPSCum, tubeSelected
+
+#     cpxValid = 1
+#     cpmtime  = dt.datetime.fromtimestamp(rectimestamp + cpms * saveinterval).strftime('%Y-%m-%d %H:%M:%S')
+
+#     if CPSmode: # measurement is CPS
+#         histCPSCum.append(cpx)          # add new data as 61st element (= #60)
+#         histCPSCum  = histCPSCum[1:]    # ignore element #0, get only 1...60
+#         cpm         = sum(histCPSCum)
+
+#     else: # CPM mode
+#         histCPSCum  = [0] * 60
+
+#     # create the data for the database
+#     # Index, DateTime, CPM, CPS, CPM1st, CPS1st, CPM2nd, CPS2nd,  Temp, Press, Humid, RMCPM
+#     datalist     = [None] * (g.datacolsDefault + 2) # 13 x None
+#     datalist[0]  = i
+#     datalist[1]  = cpmtime
+#     datalist[2]  = "0 hours"
+
+#     if   tubeSelected == 0: pointer = 3
+#     elif tubeSelected == 1: pointer = 5
+#     elif tubeSelected == 2: pointer = 7
+#     else:
+#         efprint("ERROR: detected tubeSelected={}, but only 0,1,2 is permitted".format(tubeSelected))
+#         pointer  = 3
+#         cpxValid = -1
+
+#     if CPSmode: # CPS mode
+#         datalist[pointer]       = int(cpm) * cpxValid
+#         datalist[pointer + 1]   = cpx * cpxValid
+#     else:        # CPM mode
+#         datalist[pointer]       = cpx * cpxValid
+
+#     g.HistoryDataList.append (datalist)
+#     g.HistoryParseList.append([i, parsecomment + savetext])
+
+
+def parseCommentAdder(i, rectime, dbtype):
+
+    datalist     = [None] * 3   # 3 x None
+    datalist[0]  = i            # byte index
+    datalist[1]  = rectime      # DateTime
+    datalist[2]  = dbtype       # DateTime Stamp Info
+    #print("#{:5d}, {:19s}, {:}".format(i, rectime, dbtype))
+
+    g.HistoryCommentList.append(datalist)
+
+
+def saveHistBinaryData():
+    """get the binary data from the database and save to *.bin file"""
+
+    if g.hisConn is None:
+        g.exgg.showStatusMessage("No data available")
+        return
+
+    fprint(header("Save History Binary Data to File"))
+    fprint("from: {}\n".format(g.hisDBPath))
+
+    hist    = gsup_sql.DB_readBinblob(g.hisConn)
+    if hist is None:
+        efprint("No binary data found in this database")
+        return
+
+    newpath = g.hisDBPath + ".bin"
+    writeBinaryFile(newpath, hist)
+
+    fprint("saved as file: " + newpath)
+    
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Excellent. This is the actual parser. And importantly, it already supports binary-file input. No need to reverse-engineer the SPIR record format independently.
+
+I can now identify the relevant implementation.
+
+1. The actual decoder
+
+The core function is:
+
+python
+
+parseGMC_HIST(hist)
+
+
+It accepts a Python bytes object containing the raw history flash image.
+
+It handles:
+
+Record | Meaning
+55 AA 00 | Date/time and history-mode marker
+55 AA 01 | Two-byte measurement
+55 AA 02 | Firmware-dependent: ASCII or triple-byte measurement
+55 AA 03 | Firmware-dependent: triple or four-byte measurement
+55 AA 04 | Firmware-dependent: four-byte measurement or ASCII
+55 AA 05 | Tube selection
+Other bytes | Single-byte measurement values
+
+The parser also handles:
+
+- Flash wraparound.
+- CPS and CPM history modes.
+- Timestamps.
+- Tube selection.
+- Notes and location strings.
+- Invalid record qualifiers.
+
+2. Important: Re2.00 compatibility
+
+There is one thing I would verify before claiming complete compatibility.
+
+The parser uses:
+
+python
+
+g.GMC_locationBug
+
+
+and:
+
+python
+
+g.GMC_DeviceDetected
+
+
+to determine how to interpret qualifiers 02, 03, and 04.
+
+That means the parser's behavior depends on device identification and firmware-specific configuration.
+
+For your stock GMC-800 Re2.00, we should verify that the pre08 configuration selects the correct interpretation.
+
+Also, parseGMC_HIST() currently uses global GeigerLog state, so it isn't independently callable without adapting those dependencies.
+
+3. Your raw SPIR file can go directly into it
+
+The binary-file path already does this:
+
+python
+
+hist = readBinaryFile(g.binFilePath)
+parseGMC_HIST(hist)
+
+
+There is no need to convert the SPIR dump into CSV or another intermediate format.
+
+One subtlety: GeigerLog recognizes an optional 128-byte DataOrigin: header. Your raw dumper output probably won't have that header, which is fine.
+
+4. One important correction about timestamps
+
+The parser's CPS mode reconstructs timestamps as:
+
+python
+
+cpmtime = dt.datetime.fromtimestamp(
+    rectimestamp + cpms * saveinterval
+)
+
+
+For one-second CPS history, this produces successive timestamps one second apart.
+
+It also calculates rolling CPM from the preceding 60 CPS values.
+
+Therefore, the output you want is already represented by the parser's internal data:
+
+python
+
+g.HistoryDataList
+
+
+Relevant columns:
+
+- datalist[1]: timestamp
+- datalist[2]: rolling CPM
+- datalist[3]: CPS
+- datalist[4]: tube 1 CPM
+- datalist[5]: tube 1 CPS
+- datalist[6]: tube 2 CPM
+- datalist[7]: tube 2 CPS
+
+5. What I would do next
+
+Rather than port the decoder and risk changing its behavior, I would extract parseGMC_HIST() and its two helper functions:
+
+- parseValueAdder()
+- parseCommentAdder()
+
+Then replace GeigerLog's global state with ordinary Python variables and return a list of timestamped records.
+
+One remaining piece I need to inspect is the Re2.00 firmware-specific qualifier mapping.
+
+Please run:
+
+bash
+
+grep -n -A25 -B10 'GMC_locationBug' geigerlog/gglobs.py geigerlog/gdev_gmc.py
+
+
+That will establish whether pre08 is selecting the right record layout for your firmware.
+
+The important result: we have found the real decoder. Your raw SPIR dump is an appropriate input; it does not need GQ downloader formatting.
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
