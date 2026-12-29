@@ -1375,19 +1375,18 @@ def main():
         destination = ParquetOutput(writer)
 
         print("Parsing SPIR and writing Parquet...")
+        
+        next_progress = 500000
 
         for row in parser.parse():
 
             destination.add(row)
-
-            if (
-                destination.total_rows
-                and destination.total_rows % 500000 == 0
-            ):
-
+            
+            if destination.total_rows >= next_progress:
                 print(
                     f"  Written: {destination.total_rows:,} rows"
                 )
+                next_progress += 500000
 
         destination.flush()
 
