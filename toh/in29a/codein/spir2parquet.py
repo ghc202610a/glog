@@ -1108,6 +1108,63 @@ def write_diagnostics(filename, parser, input_size, source_hash):
             f"additional warnings omitted"
         )
 
+    #---
+    lines.append("")
+    lines.append("CHRONOLOGICAL SEGMENTS")
+    lines.append("=" * 60)
+
+    for number, segment in enumerate(parser.segments, 1):
+
+        lines.append(f"Segment {number}")
+
+        lines.append(
+            f"  First: {segment['first']}"
+        )
+
+        lines.append(
+            f"  Last:  {segment['last']}"
+        )
+
+        lines.append(
+            f"  Rows:  {segment['rows']}"
+        )
+
+        lines.append(
+            f"  Binary offset: 0x{segment['offset']:08x}"
+        )
+
+        lines.append(
+            f"  Start reason: {segment['reason']}"
+        )
+
+        lines.append("")
+
+    lines.append("TIMESTAMP GAPS")
+    lines.append("=" * 60)
+
+    for number, gap in enumerate(parser.timestamp_gaps, 1):
+
+        lines.append(f"Gap {number}")
+
+        lines.append(
+            f"  Previous: {gap['previous']}"
+        )
+
+        lines.append(
+            f"  Next: {gap['next']}"
+        )
+
+        lines.append(
+            f"  Missing seconds: {gap['seconds']}"
+        )
+
+        lines.append(
+            f"  Binary offset: 0x{gap['offset']:08x}"
+        )
+
+        lines.append("")
+
+    #---
     lines.append("")
 
     with open(filename, "w", encoding="ascii") as f:
