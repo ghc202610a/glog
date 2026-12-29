@@ -1,24 +1,23 @@
 #!/usr/bin/env python3
+# -*- coding: ascii -*-
 
 """
 GMC-800 SPIR history to Parquet converter.
 
-Standalone derivative of the GeigerLog GMC history parser.
+Based on GeigerLog 2.2pre08 GMC history parser.
+Original parser author: ullix.
+Original GeigerLog license: GPL-3.0-or-later.
 
-Original parser:
-    GeigerLog 2.2pre08
-    Author: ullix
-    Copyright 2016-2026
-    GPL-3.0-or-later
-
-Device configuration:
-    GMC-800Re2.00
+Standalone GMC-800 converter.
+No GeigerLog dependencies.
+No CSV intermediate files.
 
 Usage:
     spir2parquet.py input.spir
 
 Output:
     ./input.spir.parquet
+    ./input.spir.parquet.diagnostics.txt
 
 Dependency:
     pip install pyarrow
@@ -26,11 +25,12 @@ Dependency:
 
 import sys
 import os
+import re
 import time
 import datetime
 import hashlib
-import re
 import tempfile
+import argparse
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -40,9 +40,9 @@ import pyarrow.parquet as pq
 # GMC-800 CONFIGURATION
 # ============================================================
 
-GMC_CLOCK_IS_DEAD = False
+DEVICE = "GMC-800Re2.00"
 
-GMC_DEVICE_DETECTED = "GMC-800Re2.00"
+GMC_CLOCK_IS_DEAD = False
 
 KEEP_FF = True
 
@@ -56,9 +56,22 @@ BATCH_SIZE = 100000
 COMPRESSION = "zstd"
 COMPRESSION_LEVEL = 15
 
+# GMC-800Re2.00 firmware tag mapping.
+#
+# 00 = DateTime
+# 01 = Double-byte count
+# 02 = ASCII note/location
+# 03 = Triple-byte count
+# 04 = Quad-byte count
+# 05 = Tube selection
+
+HIST_TAG_ASCII = 2
+HIST_TAG_TRIPLE = 3
+HIST_TAG_QUAD = 4
+
 
 # ============================================================
-# OUTPUT SCHEMA
+# PARQUET SCHEMA
 # ============================================================
 
 SCHEMA = pa.schema([
@@ -70,7 +83,15 @@ SCHEMA = pa.schema([
 
 
 # ============================================================
-# UTILITIES
+# EXCEPTIONS
+# ============================================================
+
+class ParseError(Exception):
+    pass
+
+
+# ============================================================
+# HASHING
 # ============================================================
 
 def sha512_file(filename):
@@ -88,46 +109,74 @@ def sha512_file(filename):
     return digest.hexdigest()
 
 
+# ============================================================
+# ORIGINAL GEIGERLOG TIME CONVERSION
+# ============================================================
+
 def datestr2num(value):
 
-    parsed = datetime.datetime.strptime(
+    parsed = time.strptime(
         value,
         "%Y-%m-%d %H:%M:%S"
     )
 
-    return time.mktime(parsed.timetuple())
+    return time.mktime(parsed)
 
 
-def timestamp_to_epoch(timestamp):
+def original_timestamp(rectimestamp, cpms, saveinterval):
 
-    value = datetime.datetime.fromtimestamp(
+    # Preserve original GeigerLog behavior:
+    #
+    # 1. Convert epoch to local datetime string.
+    # 2. Convert local datetime string back to local epoch.
+    # 3. Apply the original -3600 second correction.
+
+    timestamp = rectimestamp + cpms * saveinterval
+
+    datestring = datetime.datetime.fromtimestamp(
         timestamp
     ).strftime("%Y-%m-%d %H:%M:%S")
 
-    return int(datestr2num(value)) + TIMESTAMP_CORRECTION_SECONDS
-
-
-def uSv_per_h_gmc800(cpm):
-
-    return round(
-        float(cpm) * USV_NUMERATOR / USV_DENOMINATOR,
-        2
+    return (
+        int(datestr2num(datestring))
+        + TIMESTAMP_CORRECTION_SECONDS
     )
 
 
 # ============================================================
-# GMC HISTORY PARSER
+# GMC-800 CALIBRATION
+# ============================================================
+
+def uSv_per_h_gmc800(cpm):
+
+    value = (
+        float(cpm)
+        * USV_NUMERATOR
+        / USV_DENOMINATOR
+    )
+
+    # Match original CSV's two-decimal formatting.
+
+    return float(f"{value:3.2f}")
+
+
+# ============================================================
+# PARSER
 # ============================================================
 
 class GMC800Parser:
 
     def __init__(self, hist):
 
+        self.original_length = len(hist)
+
         self.hist = hist
 
-        self.histCPSCum = [0] * 60
+        self.first_datetime_offset = None
 
-        self.CPSmode = True
+        self.rotation_start = 0
+
+        self.trailing_ff = 0
 
         self.rectimestamp = 0
 
@@ -137,66 +186,137 @@ class GMC800Parser:
 
         self.cpxValid = 1
 
+        self.CPSmode = True
+
         self.cpms = 1
 
         self.tubeSelected = 0
+
+        self.histCPSCum = [0] * 60
 
         self.rows = 0
 
         self.warnings = 0
 
-        self.saving_modes = {
-            0: ("history saving off", 0, True, 1),
-            1: ("CPS, save every second", 1, True, 1),
-            2: ("CPM, save every minute", 60, False, 1),
-            3: ("CPM, save every hour", 3600, False, 1),
-            4: ("CPS, threshold", 1, True, 1),
-            5: ("CPM, threshold", 60, False, 1),
-        }
+        self.errors = []
 
-        self.tag_pattern = re.compile(
+        self.mode_counts = {}
+
+        self.first_timestamp = None
+
+        self.last_timestamp = None
+
+        self.timestamp_discontinuities = 0
+
+        self.duplicate_timestamps = 0
+
+        self.backward_timestamps = 0
+
+        self.measurement_types = {}
+
+        self.ascii_records = 0
+
+        self.tube_selection_records = 0
+
+        self.invalid_qualifiers = 0
+
+        self.ff_measurements = 0
+
+        self.tag_counts = {}
+
+        self.rec = b""
+
+        self.length = 0
+
+        self.i = 0
+
+        # Same regular expression as original GeigerLog.
+
+        self.DateTimeTag = re.compile(
             b"\x55\xaa\x00......\x55\xaa[\x00\x01\x02\x03]",
             re.DOTALL
         )
 
     # --------------------------------------------------------
+    # Diagnostics
+    # --------------------------------------------------------
+
+    def original_offset(self, position):
+
+        if not self.original_length:
+            return position
+
+        return (
+            position - self.rotation_start
+        ) % self.original_length
+
+    def warning(self, position, message):
+
+        self.warnings += 1
+
+        if len(self.errors) < 2000:
+
+            self.errors.append(
+                f"offset=0x{self.original_offset(position):08x} "
+                f"rotated={position} {message}"
+            )
+
+    # --------------------------------------------------------
+    # Circular buffer reconstruction
+    # --------------------------------------------------------
 
     def prepare(self):
 
-        match = self.tag_pattern.search(self.hist)
+        match = self.DateTimeTag.search(self.hist)
 
         if match is None:
 
-            raise ValueError(
-                "No GMC DateTime tag found in SPIR history"
+            raise ParseError(
+                "No valid GMC DateTime tag found."
             )
 
         first = match.start()
 
-        # Restore circular-buffer ordering.
+        self.first_datetime_offset = first
+
+        self.rotation_start = first
+
+        # IMPORTANT:
+        # This reproduces the original GeigerLog algorithm.
+        #
+        # Append the beginning of the buffer to its end.
+        # Parsing MUST START at 'first', not at zero.
 
         self.hist = self.hist + self.hist[:first]
 
-        # Original GeigerLog behavior.
+        before_clip = len(self.hist)
 
         self.hist = self.hist.rstrip(b"\xff")
 
-        if not self.hist:
-
-            raise ValueError("Empty history after removing trailing FF")
+        self.trailing_ff = before_clip - len(self.hist)
 
         self.rec = self.hist
 
         self.length = len(self.rec)
 
+        self.i = first
+
+        if self.i >= self.length:
+
+            raise ParseError(
+                "Circular buffer reconstruction produced no data."
+            )
+
+    # --------------------------------------------------------
+    # DateTime records
     # --------------------------------------------------------
 
     def set_datetime(self, i):
 
         if i + 12 > self.length:
 
-            raise ValueError(
-                f"Truncated DateTime tag at byte {i}"
+            raise ParseError(
+                f"Truncated DateTime record at {i}"
             )
 
         if GMC_CLOCK_IS_DEAD:
@@ -220,45 +340,90 @@ class GMC800Parser:
 
             self.rectimestamp = datestr2num(rectime)
 
-        except ValueError as exc:
+        except (ValueError, OverflowError) as exc:
 
-            raise ValueError(
-                f"Invalid GMC timestamp at byte {i}: {rectime}"
+            raise ParseError(
+                f"Invalid DateTime record at {i}: {rectime}"
             ) from exc
 
         mode = self.rec[i + 11]
 
-        if mode not in self.saving_modes:
+        self.mode_counts[mode] = (
+            self.mode_counts.get(mode, 0) + 1
+        )
 
-            self.savetext = (
-                f"ERROR: INVALID HISTORY SAVE MODE {mode}"
-            )
+        if mode == 0:
 
+            self.savetext = "history saving off"
+            self.saveinterval = 0
+            self.cpxValid = 1
+            self.CPSmode = True
+            self.cpms = 0
+
+        elif mode == 1:
+
+            self.savetext = "CPS, save every second"
+            self.saveinterval = 1
+            self.cpxValid = 1
+            self.CPSmode = True
+            self.cpms = 1
+
+        elif mode == 2:
+
+            self.savetext = "CPM, save every minute"
+            self.saveinterval = 60
+            self.cpxValid = 1
+            self.CPSmode = False
+            self.cpms = 0
+
+        elif mode == 3:
+
+            self.savetext = "CPM, save every hour"
+            self.saveinterval = 3600
+            self.cpxValid = 1
+            self.CPSmode = False
+            self.cpms = 1
+
+        elif mode == 4:
+
+            self.savetext = "CPS, threshold"
+            self.saveinterval = 1
+            self.cpxValid = 1
+            self.CPSmode = True
+            self.cpms = 1
+
+        elif mode == 5:
+
+            self.savetext = "CPM, threshold"
+            self.saveinterval = 60
+            self.cpxValid = 1
+            self.CPSmode = False
+            self.cpms = 0
+
+        else:
+
+            self.savetext = f"INVALID SAVE MODE {mode}"
             self.saveinterval = 0
             self.cpxValid = -1
             self.CPSmode = True
             self.cpms = 0
 
-            return
-
-        (
-            self.savetext,
-            self.saveinterval,
-            self.CPSmode,
-            self.cpxValid
-        ) = self.saving_modes[mode]
-
-        self.cpms = 0 if mode in (0, 2, 5) else 1
+            self.warning(
+                i,
+                f"Unknown history saving mode {mode}"
+            )
 
     # --------------------------------------------------------
+    # Measurement conversion
+    # --------------------------------------------------------
 
-    def measurement(self, i, cpx):
+    def measurement(self, position, cpx):
 
-        # Preserve original GeigerLog calculation.
+        # Match original GeigerLog parseValueAdder().
+        #
+        # The original resets its local cpxValid to 1 here.
 
-        cpmtime = self.rectimestamp + (
-            self.cpms * self.saveinterval
-        )
+        cpxValid = 1
 
         if self.CPSmode:
 
@@ -278,11 +443,16 @@ class GMC800Parser:
 
             cps = None
 
-        # GMC-800 has one tube.
+        # Original GeigerLog data pointers:
         #
-        # Original GeigerLog uses pointer 2 when tubeSelected=0.
+        # tubeSelected 0 -> d[2], d[3]
+        # tubeSelected 1 -> d[4], d[5]
+        # tubeSelected 2 -> d[6], d[7]
         #
-        # Preserve the original primary measurement selection.
+        # CSV exporter selected only d[2], d[3].
+        #
+        # Preserve this behavior. Alternate tube selections
+        # therefore produce null values in our output columns.
 
         if self.tubeSelected == 0:
 
@@ -300,11 +470,19 @@ class GMC800Parser:
 
         else:
 
-            cpm = -abs(cpm)
-            if cps is not None:
-                cps = -abs(cps)
+            cpxValid = -1
 
-        timestamp = timestamp_to_epoch(cpmtime)
+        if cpm is not None:
+            cpm *= cpxValid
+
+        if cps is not None:
+            cps *= cpxValid
+
+        timestamp = original_timestamp(
+            self.rectimestamp,
+            self.cpms,
+            self.saveinterval
+        )
 
         if cpm is None:
 
@@ -316,6 +494,14 @@ class GMC800Parser:
 
         self.rows += 1
 
+        self.measurement_types[
+            "CPS" if self.CPSmode else "CPM"
+        ] = self.measurement_types.get(
+            "CPS" if self.CPSmode else "CPM", 0
+        ) + 1
+
+        self.check_timestamp(timestamp, position)
+
         return (
             timestamp,
             usv,
@@ -323,6 +509,52 @@ class GMC800Parser:
             cps
         )
 
+    # --------------------------------------------------------
+    # Timestamp diagnostics
+    # --------------------------------------------------------
+
+    def check_timestamp(self, timestamp, position):
+
+        if self.first_timestamp is None:
+
+            self.first_timestamp = timestamp
+
+        if self.last_timestamp is not None:
+
+            delta = timestamp - self.last_timestamp
+
+            if delta == 0:
+
+                self.duplicate_timestamps += 1
+
+                self.warning(
+                    position,
+                    "Duplicate timestamp"
+                )
+
+            elif delta < 0:
+
+                self.backward_timestamps += 1
+
+                self.warning(
+                    position,
+                    f"Backward timestamp delta={delta}"
+                )
+
+            elif delta != 1 and self.CPSmode and self.saveinterval == 1:
+
+                self.timestamp_discontinuities += 1
+
+                self.warning(
+                    position,
+                    f"Unexpected timestamp delta={delta} "
+                    f"in one-second recording mode"
+                )
+
+        self.last_timestamp = timestamp
+
+    # --------------------------------------------------------
+    # Parser
     # --------------------------------------------------------
 
     def parse(self):
@@ -333,55 +565,48 @@ class GMC800Parser:
 
         lh = self.length
 
-        i = 0
-
-        # GMC-800 firmware tag definitions.
-        #
-        # 00 = DateTime
-        # 01 = Double-byte measurement
-        # 02 = Triple-byte measurement
-        # 03 = Quad-byte measurement
-        # 04 = ASCII note/location
-        # 05 = Tube selection
+        i = self.i
 
         while i < lh:
 
             r = rec[i]
 
+            # ------------------------------------------------
+            # 0x55
+            # ------------------------------------------------
+
             if r == 0x55:
 
-                # A 0x55 at the end of the buffer is a
-                # genuine count, not a tag.
+                # A standalone 0x55 is a genuine measurement.
+
+                if i + 1 >= lh or rec[i + 1] != 0xaa:
+
+                    yield self.measurement(
+                        i,
+                        r * self.cpxValid
+                    )
+
+                    i += 1
+
+                    self.cpms += 1
+
+                    continue
 
                 if i + 2 >= lh:
 
-                    yield self.measurement(
-                        i,
-                        r * self.cpxValid
+                    raise ParseError(
+                        f"Truncated 55 AA tag at {i}"
                     )
-
-                    i += 1
-                    self.cpms += 1
-
-                    continue
-
-                if rec[i + 1] != 0xaa:
-
-                    yield self.measurement(
-                        i,
-                        r * self.cpxValid
-                    )
-
-                    i += 1
-                    self.cpms += 1
-
-                    continue
 
                 qualifier = rec[i + 2]
 
-                # ------------------------------------------------
-                # DateTime tag
-                # ------------------------------------------------
+                self.tag_counts[qualifier] = (
+                    self.tag_counts.get(qualifier, 0) + 1
+                )
+
+                # --------------------------------------------
+                # DateTime
+                # --------------------------------------------
 
                 if qualifier == 0:
 
@@ -391,20 +616,19 @@ class GMC800Parser:
 
                     continue
 
-                # ------------------------------------------------
-                # Double-byte count
-                # ------------------------------------------------
+                # --------------------------------------------
+                # Double-byte measurement
+                # --------------------------------------------
 
                 if qualifier == 1:
 
                     if i + 5 > lh:
 
-                        raise ValueError(
+                        raise ParseError(
                             f"Truncated double-byte record at {i}"
                         )
 
                     msb = rec[i + 3]
-
                     lsb = rec[i + 4]
 
                     cpx = msb * 256 + lsb
@@ -423,19 +647,28 @@ class GMC800Parser:
 
                     continue
 
-                # ------------------------------------------------
+                # --------------------------------------------
                 # Tube selection
-                # ------------------------------------------------
+                # --------------------------------------------
 
                 if qualifier == 5:
 
                     if i + 4 > lh:
 
-                        raise ValueError(
+                        raise ParseError(
                             f"Truncated tube selection at {i}"
                         )
 
                     self.tubeSelected = rec[i + 3]
+
+                    self.tube_selection_records += 1
+
+                    if self.tubeSelected not in (0, 1, 2):
+
+                        self.warning(
+                            i,
+                            f"Unexpected tube selection {self.tubeSelected}"
+                        )
 
                     i += 4
 
@@ -443,17 +676,32 @@ class GMC800Parser:
 
                     continue
 
-                # ------------------------------------------------
+                # --------------------------------------------
                 # Invalid qualifier
-                # ------------------------------------------------
+                # --------------------------------------------
 
                 if qualifier >= 6:
+
+                    if i + 4 > lh:
+
+                        raise ParseError(
+                            f"Truncated invalid qualifier record at {i}"
+                        )
+
+                    self.invalid_qualifiers += 1
 
                     self.cpxValid = -1
 
                     cpx = rec[i + 3] * self.cpxValid
 
+                    self.warning(
+                        i,
+                        f"Invalid 55 AA qualifier 0x{qualifier:02x}"
+                    )
+
                     yield self.measurement(i, cpx)
+
+                    # Preserve original GeigerLog advancement.
 
                     i += 1
 
@@ -461,15 +709,15 @@ class GMC800Parser:
 
                     continue
 
-                # ------------------------------------------------
+                # --------------------------------------------
                 # ASCII note/location
-                # ------------------------------------------------
+                # --------------------------------------------
 
-                if qualifier == 2:
+                if qualifier == HIST_TAG_ASCII:
 
                     if i + 4 > lh:
 
-                        raise ValueError(
+                        raise ParseError(
                             f"Truncated ASCII record at {i}"
                         )
 
@@ -479,30 +727,31 @@ class GMC800Parser:
 
                     if end > lh:
 
-                        raise ValueError(
-                            f"Truncated ASCII payload at {i}"
+                        raise ParseError(
+                            f"Truncated ASCII payload at {i}: "
+                            f"expected {count} bytes"
                         )
+
+                    self.ascii_records += 1
 
                     i = end
 
                     continue
 
-                # ------------------------------------------------
-                # Triple-byte count
-                # ------------------------------------------------
+                # --------------------------------------------
+                # Triple-byte measurement
+                # --------------------------------------------
 
-                if qualifier == 3:
+                if qualifier == HIST_TAG_TRIPLE:
 
                     if i + 6 > lh:
 
-                        raise ValueError(
+                        raise ParseError(
                             f"Truncated triple-byte record at {i}"
                         )
 
                     msb = rec[i + 3]
-
                     isb = rec[i + 4]
-
                     lsb = rec[i + 5]
 
                     cpx = (
@@ -519,24 +768,21 @@ class GMC800Parser:
 
                     continue
 
-                # ------------------------------------------------
-                # Quad-byte count
-                # ------------------------------------------------
+                # --------------------------------------------
+                # Quad-byte measurement
+                # --------------------------------------------
 
-                if qualifier == 4:
+                if qualifier == HIST_TAG_QUAD:
 
                     if i + 7 > lh:
 
-                        raise ValueError(
+                        raise ParseError(
                             f"Truncated quad-byte record at {i}"
                         )
 
                     msb = rec[i + 3]
-
                     isb = rec[i + 4]
-
                     isb0 = rec[i + 5]
-
                     lsb = rec[i + 6]
 
                     cpx = (
@@ -554,17 +800,19 @@ class GMC800Parser:
 
                     continue
 
-                raise ValueError(
-                    f"Unknown GMC tag qualifier {qualifier} at {i}"
+                raise ParseError(
+                    f"Unhandled tag qualifier {qualifier} at {i}"
                 )
 
-            # ----------------------------------------------------
+            # ------------------------------------------------
             # 0xFF
-            # ----------------------------------------------------
+            # ------------------------------------------------
 
             if r == 0xff:
 
                 if KEEP_FF:
+
+                    self.ff_measurements += 1
 
                     yield self.measurement(
                         i,
@@ -577,9 +825,9 @@ class GMC800Parser:
 
                 continue
 
-            # ----------------------------------------------------
-            # Single-byte count
-            # ----------------------------------------------------
+            # ------------------------------------------------
+            # Single-byte measurement
+            # ------------------------------------------------
 
             yield self.measurement(
                 i,
@@ -590,9 +838,11 @@ class GMC800Parser:
 
             self.cpms += 1
 
+        self.i = i
+
 
 # ============================================================
-# PARQUET BATCH WRITER
+# PARQUET OUTPUT
 # ============================================================
 
 class ParquetOutput:
@@ -658,21 +908,200 @@ class ParquetOutput:
 
 
 # ============================================================
+# DIAGNOSTICS OUTPUT
+# ============================================================
+
+def write_diagnostics(filename, parser, input_size, source_hash):
+
+    lines = []
+
+    lines.append("GMC-800 SPIR PARSER DIAGNOSTICS")
+    lines.append("=" * 60)
+
+    lines.append(f"Device: {DEVICE}")
+
+    lines.append(f"Input bytes: {input_size}")
+
+    lines.append(f"SHA-512: {source_hash}")
+
+    lines.append("")
+
+    lines.append("CIRCULAR BUFFER")
+    lines.append("-" * 60)
+
+    lines.append(
+        f"Original buffer size: {parser.original_length}"
+    )
+
+    lines.append(
+        f"First DateTime offset: {parser.first_datetime_offset}"
+    )
+
+    lines.append(
+        f"Rotation start: {parser.rotation_start}"
+    )
+
+    lines.append(
+        f"Reconstructed buffer size: {parser.length}"
+    )
+
+    lines.append(
+        f"Trailing FF bytes removed: {parser.trailing_ff}"
+    )
+
+    lines.append("")
+
+    lines.append("MEASUREMENTS")
+    lines.append("-" * 60)
+
+    lines.append(f"Total rows: {parser.rows}")
+
+    lines.append(
+        f"CPS records: {parser.measurement_types.get('CPS', 0)}"
+    )
+
+    lines.append(
+        f"CPM records: {parser.measurement_types.get('CPM', 0)}"
+    )
+
+    lines.append(
+        f"FF measurements: {parser.ff_measurements}"
+    )
+
+    lines.append("")
+
+    lines.append("HISTORY MODES")
+    lines.append("-" * 60)
+
+    mode_names = {
+        0: "History saving off",
+        1: "CPS every second",
+        2: "CPM every minute",
+        3: "CPM every hour",
+        4: "CPS threshold",
+        5: "CPM threshold",
+    }
+
+    for mode in sorted(parser.mode_counts):
+
+        lines.append(
+            f"{mode}: {mode_names.get(mode, 'Unknown')} "
+            f"({parser.mode_counts[mode]} occurrences)"
+        )
+
+    lines.append("")
+
+    lines.append("TAG COUNTS")
+    lines.append("-" * 60)
+
+    tag_names = {
+        0: "DateTime",
+        1: "Double-byte measurement",
+        2: "ASCII note/location",
+        3: "Triple-byte measurement",
+        4: "Quad-byte measurement",
+        5: "Tube selection",
+    }
+
+    for tag in sorted(parser.tag_counts):
+
+        lines.append(
+            f"0x{tag:02X}: "
+            f"{tag_names.get(tag, 'Invalid qualifier')} "
+            f"({parser.tag_counts[tag]})"
+        )
+
+    lines.append("")
+
+    lines.append("STRUCTURAL INFORMATION")
+    lines.append("-" * 60)
+
+    lines.append(
+        f"ASCII records: {parser.ascii_records}"
+    )
+
+    lines.append(
+        f"Tube selection records: {parser.tube_selection_records}"
+    )
+
+    lines.append(
+        f"Invalid qualifiers: {parser.invalid_qualifiers}"
+    )
+
+    lines.append("")
+
+    lines.append("TIMESTAMP ANALYSIS")
+    lines.append("-" * 60)
+
+    lines.append(
+        f"First timestamp: {parser.first_timestamp}"
+    )
+
+    lines.append(
+        f"Last timestamp: {parser.last_timestamp}"
+    )
+
+    lines.append(
+        f"Duplicate timestamps: {parser.duplicate_timestamps}"
+    )
+
+    lines.append(
+        f"Backward timestamps: {parser.backward_timestamps}"
+    )
+
+    lines.append(
+        f"Unexpected one-second gaps: "
+        f"{parser.timestamp_discontinuities}"
+    )
+
+    lines.append("")
+
+    lines.append("WARNINGS")
+    lines.append("-" * 60)
+
+    lines.append(f"Total warnings: {parser.warnings}")
+
+    for warning in parser.errors:
+
+        lines.append(warning)
+
+    if parser.warnings > len(parser.errors):
+
+        lines.append(
+            f"... {parser.warnings - len(parser.errors)} "
+            f"additional warnings omitted"
+        )
+
+    lines.append("")
+
+    with open(filename, "w", encoding="ascii") as f:
+
+        f.write("\n".join(lines))
+
+        f.write("\n")
+
+
+# ============================================================
 # MAIN
 # ============================================================
 
 def main():
 
-    if len(sys.argv) != 2:
+    argp = argparse.ArgumentParser(
+        description="Convert GMC-800 SPIR history directly to Parquet."
+    )
 
-        print(
-            f"Usage: {sys.argv[0]} <input.spir>",
-            file=sys.stderr
-        )
+    argp.add_argument("input", help="Input SPIR binary file")
 
-        return 1
+    argp.add_argument(
+        "--force",
+        action="store_true",
+        help="Replace existing output files"
+    )
 
-    source = os.path.abspath(sys.argv[1])
+    args = argp.parse_args()
+
+    source = os.path.abspath(args.input)
 
     if not os.path.isfile(source):
 
@@ -690,12 +1119,36 @@ def main():
         filename + ".parquet"
     )
 
-    start_time = time.time()
+    diagnostics = output + ".diagnostics.txt"
+
+    if not args.force:
+
+        if os.path.exists(output):
+
+            print(
+                f"ERROR: Output already exists: {output}"
+            )
+
+            print("Use --force to replace it.")
+
+            return 1
+
+        if os.path.exists(diagnostics):
+
+            print(
+                f"ERROR: Diagnostics file already exists: {diagnostics}"
+            )
+
+            print("Use --force to replace it.")
+
+            return 1
+
+    started = time.time()
 
     print("GMC-800 SPIR to Parquet")
     print("=======================")
 
-    print(f"Input:  {source}")
+    print(f"Input: {source}")
 
     print("Calculating source SHA-512...")
 
@@ -711,13 +1164,13 @@ def main():
 
     input_size = len(hist)
 
-    if b"ERROR" in hist[:6]:
+    if hist[:6] == b"ERROR":
 
         print("ERROR: Input contains GMC error response.")
 
         return 1
 
-    # Remove optional GMC DataOrigin header.
+    # Preserve original GeigerLog DataOrigin handling.
 
     if hist[:11] == b"DataOrigin:":
 
@@ -734,6 +1187,8 @@ def main():
         print("ERROR: Empty SPIR history.")
 
         return 1
+
+    parser = GMC800Parser(hist)
 
     # --------------------------------------------------------
     # Metadata
@@ -757,7 +1212,7 @@ def main():
 
         b"source_format": b"GMC SPIR",
 
-        b"device": GMC_DEVICE_DETECTED.encode("ascii"),
+        b"device": DEVICE.encode("ascii"),
 
         b"timestamp_unit": b"unix_seconds",
 
@@ -781,6 +1236,8 @@ def main():
             str(GMC_CLOCK_IS_DEAD).encode("ascii")
         ),
 
+        b"history_parser": b"GeigerLog_2.2pre08_derivative",
+
         b"columns": b"letime_s,uSv_per_h,cpm,cps",
 
         b"compression": COMPRESSION.encode("ascii"),
@@ -790,12 +1247,20 @@ def main():
     schema = SCHEMA.with_metadata(metadata)
 
     # --------------------------------------------------------
-    # Temporary output
+    # Temporary files
     # --------------------------------------------------------
 
     fd, temporary = tempfile.mkstemp(
         prefix=filename + ".",
         suffix=".tmp",
+        dir=os.getcwd()
+    )
+
+    os.close(fd)
+
+    fd, temporary_diag = tempfile.mkstemp(
+        prefix=filename + ".",
+        suffix=".diag.tmp",
         dir=os.getcwd()
     )
 
@@ -813,8 +1278,6 @@ def main():
             use_dictionary=True,
             write_statistics=True
         )
-
-        parser = GMC800Parser(hist)
 
         destination = ParquetOutput(writer)
 
@@ -839,75 +1302,55 @@ def main():
 
         writer = None
 
-        # ----------------------------------------------------
-        # Final metadata
-        # ----------------------------------------------------
+        # The Parquet footer already contains the actual row count.
+        # No second read/write/compression pass is necessary.
 
-        final_metadata = dict(metadata)
+        if destination.total_rows != parser.rows:
 
-        final_metadata[b"rows"] = str(
-            destination.total_rows
-        ).encode("ascii")
-
-        final_metadata[b"original_size_bytes"] = str(
-            input_size
-        ).encode("ascii")
-
-        final_metadata[b"parser"] = (
-            b"standalone-gmc800-parquet-v1"
-        )
-
-        final_schema = SCHEMA.with_metadata(
-            final_metadata
-        )
-
-        # Rebuild the Parquet footer with final row count.
-        # Data is copied in batches, not loaded into memory.
-
-        fd2, revised = tempfile.mkstemp(
-            prefix=filename + ".",
-            suffix=".tmp",
-            dir=os.getcwd()
-        )
-
-        os.close(fd2)
-
-        try:
-
-            parquet_file = pq.ParquetFile(temporary)
-
-            revised_writer = pq.ParquetWriter(
-                revised,
-                final_schema,
-                compression=COMPRESSION,
-                compression_level=COMPRESSION_LEVEL,
-                use_dictionary=True,
-                write_statistics=True
+            raise RuntimeError(
+                "Internal row count mismatch."
             )
 
-            for batch in parquet_file.iter_batches(
-                batch_size=BATCH_SIZE
-            ):
+        # ----------------------------------------------------
+        # Diagnostics
+        # ----------------------------------------------------
 
-                revised_writer.write_batch(
-                    batch
-                )
+        write_diagnostics(
+            temporary_diag,
+            parser,
+            input_size,
+            source_hash
+        )
 
-            revised_writer.close()
+        # ----------------------------------------------------
+        # Finalize outputs
+        # ----------------------------------------------------
 
-            os.replace(revised, temporary)
+        if args.force:
 
-        except Exception:
+            os.replace(temporary, output)
 
-            if os.path.exists(revised):
+            os.replace(temporary_diag, diagnostics)
 
-                os.unlink(revised)
+        else:
 
-            raise
+            # Refuse to overwrite files created by another process.
 
-        # Atomic final output.
+            if os.path.exists(output):
 
-        os.replace(temporary, output)
+                raise FileExistsError(output)
+
+            if os.path.exists(diagnostics):
+
+                raise FileExistsError(diagnostics)
+
+            os.link(temporary, output)
+
+            os.unlink(temporary)
+
+            os.link(temporary_diag, diagnostics)
+
+            os.unlink(temporary_diag)
 
     except Exception:
 
@@ -915,9 +1358,11 @@ def main():
 
             writer.close()
 
-        if os.path.exists(temporary):
+        for path in (temporary, temporary_diag):
 
-            os.unlink(temporary)
+            if os.path.exists(path):
+
+                os.unlink(path)
 
         raise
 
@@ -927,7 +1372,7 @@ def main():
 
     output_size = os.path.getsize(output)
 
-    elapsed = time.time() - start_time
+    elapsed = time.time() - started
 
     print()
     print("SUCCESS")
@@ -935,7 +1380,9 @@ def main():
 
     print(f"Input:        {source}")
 
-    print(f"Output:       {output}")
+    print(f"Parquet:      {output}")
+
+    print(f"Diagnostics:  {diagnostics}")
 
     print(f"Measurements: {parser.rows:,}")
 
@@ -949,6 +1396,12 @@ def main():
 
     print(
         f"Reduction:    {(1 - output_size / input_size) * 100:.2f}%"
+    )
+
+    print(f"Warnings:     {parser.warnings:,}")
+
+    print(
+        f"Timestamp gaps: {parser.timestamp_discontinuities:,}"
     )
 
     print(f"Elapsed:      {elapsed:.2f} seconds")
