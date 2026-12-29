@@ -921,12 +921,12 @@ class ParquetOutput:
 
             pa.array(
                 columns[2],
-                type=pa.int32()
+                type=pa.int64()
             ),
 
             pa.array(
                 columns[3],
-                type=pa.int32()
+                type=pa.int64()
             ),
 
         ]
