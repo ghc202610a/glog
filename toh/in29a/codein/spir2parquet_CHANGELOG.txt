@@ -328,3 +328,65 @@ the original binary evidence.
 
 Never silently manufacture missing measurements.
 
+
+LATEST REVIEW
+=============
+
+Review of updated hosted spir2parquet.py
+
+Confirmed improvements:
+
+- Circular buffer starts at first DateTime tag.
+- Original buffer prefix appended.
+- Chronological segment tracking added.
+- Individual timestamp gaps recorded.
+- Duplicate timestamps identified.
+- Backward timestamps identified.
+- Parquet output uses temporary files.
+- Existing output protection implemented.
+- Source SHA-512 included in metadata.
+- Diagnostic report includes binary offsets.
+
+Outstanding defects:
+
+1. Schema declares cpm and cps as int64.
+   ParquetOutput.flush() still constructs int32 arrays.
+   Correct both arrays to int64.
+
+2. Progress reporting tests total_rows repeatedly
+   without accounting for the current batch.
+   Can flood terminal with duplicate messages.
+
+3. first_timestamp initialized but never assigned.
+   Diagnostics therefore report None.
+
+Outstanding limitations:
+
+4. Trailing FF stripping occurs after circular-buffer
+   prefix reconstruction. Potentially removes legitimate
+   FF bytes from the appended prefix.
+
+5. Timestamp segmentation assumes one-second intervals.
+   Appropriate for current operating configuration,
+   but not universal across all history modes.
+
+6. Rolling CPS accumulator is shared between tube
+   selections. Alternate tube measurements could
+   contaminate primary tube CPM.
+
+7. Timezone metadata records only the standard-time
+   abbreviation, not the historical offset applicable
+   to every timestamp.
+
+8. Installation of Parquet and diagnostics files is
+   not a fully atomic two-file transaction.
+
+Validation status:
+
+Source reviewed.
+No actual SPIR binary regression test performed.
+No complete row-by-row CSV comparison performed.
+
+Do not declare production validation complete.
+
+
