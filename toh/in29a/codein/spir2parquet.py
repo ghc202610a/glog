@@ -872,6 +872,10 @@ class GMC800Parser:
 
         self.i = i
 
+        if self.current_segment is not None:
+            self.segments.append(self.current_segment)
+            self.current_segment = None
+
 
 # ============================================================
 # PARQUET OUTPUT
