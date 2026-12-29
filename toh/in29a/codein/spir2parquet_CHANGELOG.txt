@@ -1,0 +1,330 @@
+GMC-800 SPIR TO PARQUET
+DEVELOPMENT HISTORY AND TECHNICAL NOTES
+========================================
+
+PROJECT PURPOSE
+---------------
+
+Standalone converter for GMC-800 SPIR binary history dumps.
+
+The project originated from a GeigerLog 2.2pre08 fork.
+
+Original GeigerLog source:
+https://github.com/ghc202610a/glog/tree/main/pre08
+
+Standalone development:
+https://github.com/ghc202610a/glog/tree/main/toh/in29a/codein
+
+Primary objective:
+
+Convert GMC-800 SPIR history directly to compact Parquet.
+
+Avoid:
+- GeigerLog GUI dependencies.
+- GeigerLog global data structures.
+- Intermediate CSV files.
+- Unnecessary general-purpose device support.
+
+EXPECTED DEVICE CONFIGURATION
+-----------------------------
+
+Device: GMC-800
+Firmware configuration: GMC-800Re2.00
+
+Observed operating configuration:
+
+- History saving enabled.
+- Unconditional recording.
+- One-second sampling.
+- CPS history.
+- No magnitude threshold.
+- One physical detector tube.
+
+The converter should prioritize this configuration.
+
+Other history modes should remain recognizable where practical.
+
+OUTPUT DATA
+-----------
+
+Four measurement columns:
+
+letime_s
+uSv_per_h
+cpm
+cps
+
+Excluded original CSV columns:
+
+n
+i
+date_time
+
+Reason:
+
+- n is a sequential row number.
+- i is a sequential record index.
+- date_time duplicates information in letime_s.
+
+PARQUET METADATA
+----------------
+
+Preserve:
+
+- Original SPIR input filename.
+- SHA-512 of original SPIR input.
+- Device identification.
+- Parser version.
+- Calibration constants.
+- Timestamp correction.
+- Timestamp interpretation.
+- Compression configuration.
+
+The SHA-512 must identify the original binary input,
+not the resulting Parquet file.
+
+ORIGINAL PARSER
+---------------
+
+The essential parsing logic originates in GeigerLog.
+
+Original functionality worth preserving:
+
+- Circular history buffer reconstruction.
+- DateTime tag interpretation.
+- Measurement qualifier interpretation.
+- CPS and CPM saving modes.
+- Rolling 60-second CPS accumulation.
+- Tube selection records.
+- ASCII records.
+- FF handling.
+- Original timestamp conversion.
+- GMC-800 calibration.
+
+Avoid changing these algorithms without comparison
+against the original GeigerLog output.
+
+CIRCULAR BUFFER
+---------------
+
+The parser locates the first recognized DateTime tag.
+
+It appends the buffer prefix to the original buffer.
+
+Parsing starts at the first DateTime tag.
+
+This is important.
+
+Do not start parsing at byte zero after appending
+the prefix.
+
+The current hosted version contains the correct
+starting-position implementation:
+
+    self.i = first
+
+and:
+
+    i = self.i
+
+Trailing FF bytes are currently stripped using the
+original GeigerLog convention.
+
+This behavior remains a potential forensic limitation:
+some trailing FF bytes might represent incomplete
+or legitimate data rather than flash padding.
+
+INTERRUPTED HISTORY WRITES
+--------------------------
+
+User reports occasional GMC-800 history anomalies.
+
+Observed symptoms:
+
+- LCD history navigation cannot scroll backward
+  beyond a particular point.
+- History logging may subsequently resume.
+- Possible discontinuity in historical records.
+
+Possible explanations include:
+
+- RAM history buffer not fully flushed to flash.
+- Interrupted flash write.
+- Damaged history index.
+- Corrupted circular-buffer pointers.
+- Firmware navigation problem.
+- Other storage or firmware faults.
+
+These explanations are hypotheses, not established
+causes.
+
+No assumption should be made that an EMP or other
+external event caused the corruption.
+
+FORENSIC REQUIREMENTS
+--------------------
+
+Preserve original SPIR files unchanged.
+
+Do not silently:
+- Interpolate missing measurements.
+- Delete timestamp discontinuities.
+- Remove duplicate measurements.
+- Reorder measurements without recording the change.
+- Treat every FF byte as confirmed padding.
+- Treat every malformed record as harmless.
+
+Record:
+
+- Original binary offsets.
+- First and last valid timestamps.
+- Timestamp gaps.
+- Duplicate timestamps.
+- Backward timestamps.
+- Recognized tag counts.
+- History saving modes.
+- Truncated records.
+- Invalid qualifiers.
+- Circular-buffer reconstruction details.
+
+A timestamp gap is not automatically proof of
+binary corruption.
+
+It may represent missing measurements caused by
+interrupted logging.
+
+Likewise, a valid-looking timestamp sequence does
+not prove that every measurement is genuine.
+
+VERSION HISTORY
+---------------
+
+V0 - Original GeigerLog-derived CSV workflow
+
+- GMC-800 SPIR dumps converted to CSV.
+- Metadata stored in initial CSV records.
+- Measurements selected from primary data columns.
+
+V1 - Initial standalone Parquet converter
+
+- Removed GeigerLog runtime dependencies.
+- Added direct Parquet writing.
+- Added source SHA-512.
+- Added source filename metadata.
+- Retained four measurement columns.
+
+V2 - Standalone parser cleanup
+
+- Consolidated binary parsing.
+- Added direct batched Parquet output.
+- Added diagnostics.
+- Added circular-buffer reconstruction.
+- Added tag and history-mode counters.
+- Added timestamp anomaly reporting.
+- Added output overwrite protection.
+
+V2 REVIEW FINDINGS
+
+The following issues were identified during review:
+
+1. Circular-buffer starting position was initially
+   suspected to be incorrect.
+
+   Subsequent inspection of the actual hosted file
+   confirmed that self.i = first and i = self.i
+   are already present.
+
+2. Measurement columns were int32.
+
+   Recommendation: use int64 to accommodate
+   four-byte measurement values.
+
+3. Diagnostics reported aggregate timestamp
+   discontinuities but lacked explicit segment
+   descriptions.
+
+   Recommendation: add chronological segments
+   and individual gap records.
+
+4. Parquet row count does not require rewriting
+   the completed Parquet file.
+
+5. Invalid qualifiers and truncated records
+   require careful bounds checking.
+
+6. Original timestamp conversion and calibration
+   must be checked against existing CSV output.
+
+7. FF padding treatment remains a forensic
+   uncertainty.
+
+VALIDATION REQUIREMENTS
+-----------------------
+
+Use existing SPIR dumps and corresponding
+previously generated CSV files.
+
+Compare:
+
+- Row count.
+- First timestamp.
+- Last timestamp.
+- Every letime_s value.
+- Every uSv_per_h value.
+- Every cpm value.
+- Every cps value.
+
+Do not declare equivalence based solely on
+matching row counts.
+
+Test more than one SPIR dump.
+
+Prefer dumps with:
+- Long uninterrupted history.
+- Timestamp discontinuities.
+- Circular-buffer wraparound.
+- Different history saving modes, if available.
+
+CURRENT LIMITATIONS
+-------------------
+
+No independently verified specification of every
+GMC-800 SPIR record variant is available here.
+
+The parser is derived from GeigerLog and empirical
+GMC-800 observations.
+
+No confirmed diagnosis of the user's LCD history
+navigation anomaly exists.
+
+No claim has been established that the SPIR dump
+contains all records displayed or previously
+accessible through the device.
+
+The parser has not yet been independently validated
+against every original CSV measurement.
+
+NEXT DEVELOPMENT PRIORITIES
+----------------------------
+
+1. Validate against existing CSV files.
+2. Confirm circular-buffer chronological ordering.
+3. Examine timestamp gaps and history segments.
+4. Examine trailing FF treatment.
+5. Validate all recognized record qualifiers.
+6. Compare LCD history boundaries with SPIR
+   and Parquet boundaries.
+7. Retain original binary dumps for future
+   forensic comparison.
+
+IMPORTANT DEVELOPMENT PRINCIPLE
+-------------------------------
+
+Correct preservation of the original measurement
+data takes priority over aggressive recovery.
+
+When uncertain, report the anomaly and preserve
+the original binary evidence.
+
+Never silently manufacture missing measurements.
+
