@@ -2,14 +2,15 @@
 
 import sys
 import os
+import csv
 import hashlib
+
 import pyarrow as pa
-import pyarrow.csv as csv
 import pyarrow.parquet as pq
+import pyarrow.csv as pacsv
 
 
 def sha512_file(filename):
-    """Calculate SHA-512 of original file."""
     digest = hashlib.sha512()
 
     with open(filename, "rb") as f:
@@ -28,31 +29,46 @@ def main():
     source = os.path.abspath(sys.argv[1])
 
     if not os.path.isfile(source):
-        print(f"Error: File not found: {source}")
-        sys.exit(1)
+        sys.exit(f"Error: File not found: {source}")
 
     filename = os.path.basename(source)
-    output = os.path.join(
-        os.getcwd(),
-        filename + ".parquet"
-    )
+    output = os.path.join(os.getcwd(), filename + ".parquet")
 
     print(f"Input:  {source}")
-    print("Calculating SHA-512...")
+    print("Calculating CSV SHA-512...")
 
-    source_hash = sha512_file(source)
+    csv_hash = sha512_file(source)
 
-    print(f"SHA-512: {source_hash}")
+    print(f"CSV SHA-512: {csv_hash}")
 
-    print("Reading CSV...")
+    print("Reading CSV metadata...")
 
-    # Skip the first two lines; third line contains column headers.
-    table = csv.read_csv(
+    with open(source, "r", newline="") as f:
+        reader = csv.reader(f)
+
+        header = next(reader)
+        attribution = next(reader)
+
+    columns = dict(zip(header, attribution))
+
+    spir_hash = columns.get("spir_sha512hex", "")
+    spir_filename = columns.get("spir_file_name", "")
+
+    print(f"SPIR SHA-512: {spir_hash}")
+    print(f"SPIR file:    {spir_filename}")
+
+    print("Reading measurements...")
+
+    # Read CSV, skipping the attribution row.
+    # Read CSV, preserving header and skipping attribution row.
+    table = pacsv.read_csv(
         source,
-        read_options=csv.ReadOptions(skip_rows=2)
+        read_options=pacsv.ReadOptions(
+            skip_rows_after_names=1
+        )
     )
 
-    # Retain only desired columns.
+    # Retain only measurement columns.
     table = table.select([
         "letime_s",
         "uSv_per_h",
@@ -68,22 +84,23 @@ def main():
         ("cps", pa.uint16())
     ]))
 
-    # Embed source attribution and dataset metadata.
+    # Embed metadata.
     metadata = {
         b"format": b"radiation-measurements",
         b"version": b"1",
-        b"source_filename": filename.encode("utf-8"),
-        b"source_sha512": source_hash.encode("ascii"),
+        b"source_filename": filename.encode(),
+        b"source_sha512": csv_hash.encode(),
+        b"spir_sha512hex": spir_hash.encode(),
+        b"spir_file_name": spir_filename.encode(),
         b"source_format": b"csv",
         b"timestamp_unit": b"unix_seconds",
         b"radiation_unit": b"uSv_per_h",
-        b"columns": b"letime_s,uSv_per_h,cpm,cps",
-        b"rows": str(table.num_rows).encode("ascii"),
+        b"rows": str(table.num_rows).encode(),
     }
 
     table = table.replace_schema_metadata(metadata)
 
-    print("Writing Parquet (ZSTD compression)...")
+    print("Writing Parquet (ZSTD)...")
 
     pq.write_table(
         table,
@@ -100,7 +117,7 @@ def main():
     print()
     print("Conversion complete.")
     print(f"Rows:       {table.num_rows:,}")
-    print(f"Input size: {input_size:,} bytes")
+    print(f"Input:      {input_size:,} bytes")
     print(f"Output:     {output}")
     print(f"Parquet:    {output_size:,} bytes")
     print(f"Ratio:      {output_size / input_size * 100:.2f}%")
