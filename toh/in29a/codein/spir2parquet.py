@@ -519,9 +519,12 @@ class GMC800Parser:
 
         delta = None
 
+        if self.first_timestamp is None:
+            self.first_timestamp = timestamp
+        #
         if self.last_timestamp is not None:
             delta = timestamp - self.last_timestamp
-
+        #
         new_segment = (
             self.current_segment is None
             or delta is None
