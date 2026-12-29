@@ -73,14 +73,12 @@ HIST_TAG_QUAD = 4
 # ============================================================
 # PARQUET SCHEMA
 # ============================================================
-
 SCHEMA = pa.schema([
     ("letime_s", pa.int64()),
     ("uSv_per_h", pa.float32()),
-    ("cpm", pa.int32()),
-    ("cps", pa.int32()),
+    ("cpm", pa.int64()),
+    ("cps", pa.int64()),
 ])
-
 
 # ============================================================
 # EXCEPTIONS
@@ -229,6 +227,10 @@ class GMC800Parser:
         self.length = 0
 
         self.i = 0
+        self.segments = []
+        self.current_segment = None
+        self.timestamp_gaps = []
+
 
         # Same regular expression as original GeigerLog.
 
@@ -515,41 +517,71 @@ class GMC800Parser:
 
     def check_timestamp(self, timestamp, position):
 
-        if self.first_timestamp is None:
-
-            self.first_timestamp = timestamp
+        delta = None
 
         if self.last_timestamp is not None:
-
             delta = timestamp - self.last_timestamp
 
-            if delta == 0:
+        new_segment = (
+            self.current_segment is None
+            or delta is None
+            or delta != 1
+        )
 
-                self.duplicate_timestamps += 1
+        if new_segment:
 
-                self.warning(
-                    position,
-                    "Duplicate timestamp"
+            if self.current_segment is not None:
+                self.segments.append(self.current_segment)
+
+            self.current_segment = {
+                "first": timestamp,
+                "last": timestamp,
+                "rows": 1,
+                "offset": self.original_offset(position),
+                "reason": (
+                    "initial"
+                    if delta is None
+                    else f"timestamp delta {delta}"
                 )
+            }
 
-            elif delta < 0:
+        else:
 
-                self.backward_timestamps += 1
+            self.current_segment["last"] = timestamp
+            self.current_segment["rows"] += 1
 
-                self.warning(
-                    position,
-                    f"Backward timestamp delta={delta}"
-                )
+        if delta == 0:
 
-            elif delta != 1 and self.CPSmode and self.saveinterval == 1:
+            self.duplicate_timestamps += 1
 
-                self.timestamp_discontinuities += 1
+            self.warning(position, "Duplicate timestamp")
 
-                self.warning(
-                    position,
-                    f"Unexpected timestamp delta={delta} "
-                    f"in one-second recording mode"
-                )
+        elif delta is not None and delta < 0:
+
+            self.backward_timestamps += 1
+
+            self.warning(
+                position,
+                f"Backward timestamp delta={delta}"
+            )
+
+        elif delta is not None and delta > 1:
+
+            self.timestamp_discontinuities += 1
+
+            gap = {
+                "previous": self.last_timestamp,
+                "next": timestamp,
+                "seconds": delta - 1,
+                "offset": self.original_offset(position)
+            }
+
+            self.timestamp_gaps.append(gap)
+
+            self.warning(
+                position,
+                f"Timestamp gap: {delta - 1} missing seconds"
+            )
 
         self.last_timestamp = timestamp
 
